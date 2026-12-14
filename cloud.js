@@ -22,6 +22,7 @@ const LOGO='<svg viewBox="0 0 100 100" width="46" height="46"><rect width="100" 
 let signup=false;
 function showLogin(msg,ok){let d=document.getElementById('lg');if(!d){d=document.createElement('div');d.id='lg';document.body.appendChild(d)}
   d.innerHTML=`<form class="bx" autocomplete="on"><div class="lo">${LOGO}<div><b>Neta İş Mərkəzi</b><small>${signup?'Yeni hesab yaradın':'Hesabınıza daxil olun'}</small></div></div>
+  ${signup?'<label>Ad, soyad<input id="lgn" type="text" autocomplete="name" required></label>':''}
   <label>E-poçt<input id="lge" type="email" autocomplete="username" required></label>
   <label>Şifrə<input id="lgp" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="6" required></label>
   ${signup?'<label>Şifrəni təkrarlayın<input id="lgp2" type="password" autocomplete="new-password" minlength="6" required></label>':''}
@@ -32,16 +33,58 @@ function showLogin(msg,ok){let d=document.getElementById('lg');if(!d){d=document
   f.onsubmit=async e=>{e.preventDefault();const em=d.querySelector('#lge').value.trim(),pw=d.querySelector('#lgp').value,er=d.querySelector('.er'),b=d.querySelector('.go');er.className='er';
     if(signup&&pw!==d.querySelector('#lgp2').value){er.textContent='Şifrələr eyni deyil';return}
     b.disabled=true;b.textContent='Gözləyin…';
-    try{if(signup){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
-        if(!data.session){signup=false;showLogin('Hesab yaradıldı. Təsdiq üçün e-poçtunuza məktub gəldi — linkə basın, sonra burada daxil olun.',true);return}}
+    try{if(signup){const ad=d.querySelector('#lgn').value.trim();const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{ad},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+        if(!data.session){signup=false;showLogin('Hesab yaradıldı. E-poçtunuza məktub gəldi — linkə basın, sonra burada daxil olun. Daxil olandan sonra sorğunuz adminə gedəcək.',true);return}}
       else{const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error}
     }catch(err){const m=String(err&&err.message||err);er.textContent=/Invalid login/i.test(m)?'E-poçt və ya şifrə səhvdir':/not confirmed/i.test(m)?'E-poçt hələ təsdiqlənməyib — məktubdakı linkə basın':/already registered/i.test(m)?'Bu e-poçtla hesab var — daxil olun':/rate limit/i.test(m)?'Çox cəhd oldu, bir az sonra yenidən yoxlayın':m;b.disabled=false;b.textContent=signup?'Hesab yarat':'Daxil ol'}};
   setTimeout(()=>{const i=d.querySelector('#lge');if(i)i.focus()},50)}
 function hideLogin(){const d=document.getElementById('lg');if(d)d.remove()}
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let isAdmin=false,started=false,waitT=null;
+function showWait(em,blocked){let d=document.getElementById('lg');if(!d){d=document.createElement('div');d.id='lg';document.body.appendChild(d)}
+  d.innerHTML=`<div class="bx"><div class="lo">${LOGO}<div><b>Neta İş Mərkəzi</b><small>${esc(em)}</small></div></div>
+  ${blocked?'<p style="margin:0 0 6px"><b>Girişiniz bağlanıb.</b></p><p style="margin:0;color:var(--mut,#6b7a90)">Bu hesabla proqrama giriş admin tərəfindən dayandırılıb.</p>'
+   :'<p style="margin:0 0 6px;font-size:18px"><b>⏳ Sorğunuz göndərildi</b></p><p style="margin:0;color:var(--mut,#6b7a90)">Admin təsdiqləyən kimi proqram avtomatik açılacaq. Bu səhifəni bağlaya, sonra yenidən aça bilərsiniz.</p>'}
+  ${blocked?'':'<button class="go" type="button" data-w="r">Yenidən yoxla</button>'}<button class="sw" type="button" data-w="o">Çıxış</button></div>`;
+  d.onclick=async e=>{const w=e.target.dataset&&e.target.dataset.w;if(w==='r')check(session);if(w==='o'){await sb.auth.signOut();location.reload()}};
+  clearTimeout(waitT);if(!blocked)waitT=setTimeout(()=>check(session),20000)}
 async function check(s){session=s;if(!s){showLogin();return}
-  const {data,error}=await sb.rpc('is_member');
-  if(error||!data){showLogin(`<b>${s.user.email}</b> hələ proqrama əlavə olunmayıb. Emil bəyə bildirin, əlavə edəndən sonra yenidən daxil olun.`);session=null;await sb.auth.signOut();return}
-  hideLogin();readyRes()}
+  const md=s.user.user_metadata||{};
+  const {data,error}=await sb.rpc('menim_statusum',{p_ad:md.ad||null});
+  if(error||!data){showLogin('Serverə qoşulmaq olmadı — interneti yoxlayıb yenidən daxil olun.');session=null;await sb.auth.signOut();return}
+  if(data.status!=='tesdiqli'){showWait(s.user.email,data.status==='bagli');return}
+  clearTimeout(waitT);isAdmin=!!data.admin;hideLogin();if(!started){started=true;readyRes();if(isAdmin)adminPoll()}}
+
+/* ---------- istifadəçilər (yalnız admin) ---------- */
+const ucss=`#ub{position:fixed;top:10px;right:10px;z-index:35;background:#e0453a;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:700 14px Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+#up{position:fixed;inset:0;z-index:45;background:rgba(5,15,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:8vh 12px 12px;overflow:auto}
+#up .bx{background:var(--card,#fff);color:var(--ink,#111);border-radius:22px;padding:18px;width:min(520px,100%)}
+#up .u{border:1px solid var(--line,#e6ecf4);border-radius:16px;padding:12px;margin-top:10px}
+#up .u .t{display:flex;justify-content:space-between;gap:8px;align-items:center}#up .u small{color:var(--mut,#6b7a90)}
+#up .pl{font:700 12px Inter,sans-serif;border-radius:999px;padding:3px 9px;white-space:nowrap}
+#up .r{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#up .r button,#up .cl{min-height:40px;border-radius:12px;border:0;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer;background:var(--soft,#eee);color:inherit}
+#up .ok{background:#10a05c!important;color:#fff!important}#up .no{background:#e0453a!important;color:#fff!important}#up .cl{width:100%;margin-top:14px}`;
+const us=document.createElement('style');us.textContent=ucss;document.head.appendChild(us);
+const PL={gozleyir:['Gözləyir','#fff3d6','#9a6b00'],tesdiqli:['Təsdiqli','#dcf5e8','#0b7a45'],bagli:['Bağlı','#fde3e1','#b3261e']};
+async function adminPoll(){try{const {data}=await sb.rpc('uzv_siyahisi');const n=(data||[]).filter(u=>u.status==='gozleyir').length;let b=document.getElementById('ub');
+  if(n&&!b){b=document.createElement('button');b.id='ub';b.onclick=()=>usersPanel();document.body.appendChild(b)}if(b){if(n)b.textContent=`🔔 ${n} yeni sorğu`;else b.remove()}}catch(_){}
+  setTimeout(adminPoll,60000)}
+async function usersPanel(){let d=document.getElementById('up');if(!d){d=document.createElement('div');d.id='up';document.body.appendChild(d)}
+  d.innerHTML='<div class="bx"><b>İstifadəçilər</b><p style="color:var(--mut)">Yüklənir…</p></div>';
+  const {data,error}=await sb.rpc('uzv_siyahisi');if(error){d.querySelector('p').textContent=error.message;return}
+  const me=session.user.email.toLowerCase();
+  d.innerHTML=`<div class="bx"><b style="font-size:18px">İstifadəçilər</b><p style="margin:4px 0 0;font-size:13px;color:var(--mut,#6b7a90)">Yeni işçi saytda "Hesab yaradın" ilə qeydiyyatdan keçir, burada təsdiqləyirsiniz.</p>
+  ${(data||[]).map(u=>{const p=PL[u.status]||PL.gozleyir,self=u.email.toLowerCase()===me,e=esc(u.email);
+   const btn=self?'<small>Siz</small>':u.status==='gozleyir'?`<button class="ok" data-a="tesdiq" data-e="${e}">✅ Təsdiqlə</button><button class="no" data-a="sil" data-e="${e}">❌ Rədd et</button>`
+    :u.status==='tesdiqli'?`<button data-a="bagla" data-e="${e}">🚫 Girişi bağla</button><button data-a="${u.admin?'adminsiz':'admin'}" data-e="${e}">${u.admin?'Adminliyi götür':'Admin et'}</button>`
+    :`<button class="ok" data-a="tesdiq" data-e="${e}">Yenidən aç</button><button class="no" data-a="sil" data-e="${e}">Sil</button>`;
+   return `<div class="u"><div class="t"><div><b>${esc(u.ad||'Adsız')}</b>${u.admin?' <small>· admin</small>':''}<br><small>${e} · ${new Date(u.created_at).toLocaleDateString('az-AZ')}</small></div><span class="pl" style="background:${p[1]};color:${p[2]}">${p[0]}</span></div><div class="r">${btn}</div></div>`}).join('')}
+  <button class="cl" data-a="c">Bağla</button></div>`;
+  d.onclick=async ev=>{const a=ev.target.dataset&&ev.target.dataset.a,em=ev.target.dataset&&ev.target.dataset.e;if(ev.target===d||a==='c'){d.remove();adminPollOnce();return}if(!a||!em)return;
+    if((a==='sil'||a==='bagla')&&!confirm(a==='sil'?em+' silinsin?':em+' üçün giriş bağlansın?'))return;
+    const args={p_email:em};if(a==='tesdiq')args.p_status='tesdiqli';if(a==='bagla')args.p_status='bagli';if(a==='admin')args.p_admin=true;if(a==='adminsiz')args.p_admin=false;if(a==='sil')args.p_sil=true;
+    ev.target.disabled=true;const {error:er}=await sb.rpc('uzv_deyis',args);if(er)alert(er.message);usersPanel()}}
+async function adminPollOnce(){try{const {data}=await sb.rpc('uzv_siyahisi');const n=(data||[]).filter(u=>u.status==='gozleyir').length,b=document.getElementById('ub');if(b){if(n)b.textContent=`🔔 ${n} yeni sorğu`;else b.remove()}}catch(_){}}
 sb.auth.getSession().then(({data})=>check(data.session));
 let lastUid=null;sb.auth.onAuthStateChange((ev,s)=>{const uid=s&&s.user&&s.user.id;if(ev==='SIGNED_IN'&&uid!==lastUid){lastUid=uid;if(!session)check(s)}if(ev==='SIGNED_OUT'){if(session){session=null;location.reload()}}if(s)session=s});
 window.netaMenu=async()=>{if(!session)return;const d=document.createElement('div');d.id='nm';
@@ -49,10 +92,11 @@ window.netaMenu=async()=>{if(!session)return;const d=document.createElement('div
   <b style="font-size:14px">Claude (sənəd oxuma)</b><p style="margin:4px 0 6px;font-size:13px;color:var(--mut)">${st===null?'Yoxlanır…':st.connected?'Qoşulub ✓ (açar …'+st.tail+')':'Hələ qoşulmayıb'}</p>
   <input id="nmk" type="password" autocomplete="off" placeholder="API açarını yapışdırın (sk-ant-…)" style="width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:inherit;padding:0 12px;font:inherit">
   <button data-q="key">Açarı saxla</button><p style="font-size:13px;min-height:18px;margin:6px 0 0;color:${msg&&msg.ok?'#10a05c':'#e0453a'}">${msg?msg.t:''}</p>
+  ${isAdmin?'<button data-q="users">👥 İstifadəçilər</button>':''}
   <button class="x" data-q="out">Çıxış</button><button data-q="c">Bağla</button></div>`};
   const status=async()=>{try{const {data}=await sb.functions.invoke('oxu',{body:{action:'keyStatus'}});return data||{connected:false}}catch(_){return {connected:false}}};
   draw(null);document.body.appendChild(d);let st=await status();draw(st);
-  d.onclick=async e=>{const q=e.target.dataset&&e.target.dataset.q;if(e.target===d||q==='c')d.remove();if(q==='out'){await sb.auth.signOut();location.reload()}
+  d.onclick=async e=>{const q=e.target.dataset&&e.target.dataset.q;if(e.target===d||q==='c')d.remove();if(q==='users'){d.remove();usersPanel();return}if(q==='out'){await sb.auth.signOut();location.reload()}
     if(q==='key'){const k=d.querySelector('#nmk').value.trim();if(!k)return;e.target.textContent='Yoxlanır…';e.target.disabled=true;
       const {data,error}=await sb.functions.invoke('oxu',{body:{action:'setKey',key:k}});let m='Alınmadı';if(error){try{m=(await error.context.json()).error||m}catch(_){}draw(st,{t:m})}else{st={connected:true,tail:data.tail};draw(st,{t:'Açar saxlandı və yoxlandı ✓',ok:true})}}}};
 
