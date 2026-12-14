@@ -262,7 +262,7 @@ var p=function(e){e.preventDefault()};
 document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 var last=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-last<300&&!(e.target.closest&&e.target.closest('input,textarea,select')))e.preventDefault();last=n},{passive:false});
 })();</script>
-<script>window.NETA_V="20261215004938"</script>
+<script>window.NETA_V="20261215011148"</script>
 <script src="supabase.js"></script>
 <script src="cloud.js"></script>
 <script>
@@ -1345,13 +1345,19 @@ async function notifyDaily(){try{const n=remindCount();if(navigator.setAppBadge)
   const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const opt={body:parts.join(' · '),icon:'icon-192.png',badge:'icon-192.png',tag:'neta-gun'};if(reg)reg.showNotification('Neta İş — bu gün',opt);else new Notification('Neta İş — bu gün',opt)}catch(_){}}
 
 /* ---- 1: gələn sorğular + göndərmə ---- */
-const mRow=m=>`<button class="it" data-act="msg" data-x2="${esc(m.id)}">${av(m.fromName||m.from)}<span class="mid"><b>${esc(m.fromName||m.from)}</b><small>${esc(m.subject||'(mövzusuz)')} · ${short(String(m.date).slice(0,10))}</small></span><span class="rt">${m.status==='yeni'?'<span class="pill p-debt">Yeni</span>':m.status==='teklif'?'<span class="pill p-ok">Təklif</span>':'<span class="pill">Keçildi</span>'}${(m.files||[]).length?`<small>${m.files.length} fayl</small>`:''}</span></button>`;
+const trOk=m=>m.tr&&m.tr.lang&&m.tr.lang!=='az';
+let trOrig={},trBusy={};
+function autoTr(m){if(!m||m.tr||trBusy[m.id]||!window.netaMail||!window.netaMail.translate)return;trBusy[m.id]=1;
+  window.netaMail.translate(m.id).then(r=>{if(r&&r.tr){m.tr=r.tr;render()}}).catch(e=>{trBusy[m.id]=e&&/açar/i.test(e.message||'')?'key':'err';render()})}
+const mRow=m=>`<button class="it" data-act="msg" data-x2="${esc(m.id)}">${av(m.fromName||m.from)}<span class="mid"><b>${esc(m.fromName||m.from)}</b><small>${trOk(m)?'🌐 ':''}${esc((trOk(m)&&m.tr.subject)||m.subject||'(mövzusuz)')} · ${short(String(m.date).slice(0,10))}</small></span><span class="rt">${m.status==='yeni'?'<span class="pill p-debt">Yeni</span>':m.status==='teklif'?'<span class="pill p-ok">Təklif</span>':'<span class="pill">Keçildi</span>'}${(m.files||[]).length?`<small>${m.files.length} fayl</small>`:''}</span></button>`;
 function vInbox(){const nw=inbox.filter(m=>m.status==='yeni'),old=inbox.filter(m=>m.status!=='yeni');
   return bar('Gələn sorğular','home')+(mailOk&&!mailOk.gonder&&!inbox.length?`<div class="note">Gmail hələ qoşulmayıb. Qoşulandan sonra netagroup.az@gmail.com-a gələn maillər 10 dəqiqə ərzində burada görünəcək.</div>`:'')+
   `<div class="sec" style="margin-top:6px"><div class="sh"><h2>Yeni</h2><span class="pill p-debt">${nw.length}</span></div>${nw.length?`<div class="list">${nw.map(mRow).join('')}</div>`:'<div class="empty">Yeni sorğu yoxdur</div>'}</div>
   ${old.length?`<div class="sec"><div class="sh"><h2>Baxılmış</h2></div><div class="list">${old.slice(0,40).map(mRow).join('')}</div></div>`:''}`}
-function vSorgu(){const m=inbox.find(x=>x.id===cs);if(!m)return vInbox();const j=m.jobId&&jobs.find(x=>x.id===m.jobId);
-  return bar('Sorğu','inbox')+`<div class="sec" style="margin-top:6px"><div class="card"><div style="display:flex;gap:10px;align-items:center">${av(m.fromName||m.from)}<div style="min-width:0"><b style="display:block">${esc(m.fromName||m.from)}</b><small style="color:var(--mut)">${esc(m.from)} · ${dmy(String(m.date).slice(0,10))} ${String(m.date).slice(11,16)}</small></div></div><h3 style="margin:14px 0 6px;font-size:17px">${esc(m.subject||'(mövzusuz)')}</h3><div style="white-space:pre-wrap;font-size:14.5px;max-height:50vh;overflow:auto;-webkit-user-select:text;user-select:text">${esc(m.body||'')}</div></div></div>
+function vSorgu(){const m=inbox.find(x=>x.id===cs);if(!m)return vInbox();const j=m.jobId&&jobs.find(x=>x.id===m.jobId);autoTr(m);
+  const tr=trOk(m)&&!trOrig[m.id],LN={en:'ingilis',ru:'rus',tr:'türk',de:'alman',fr:'fransız',it:'italyan',es:'ispan',zh:'çin',ar:'ərəb',fa:'fars',ka:'gürcü',uk:'ukrayna'};
+  const trBar=trOk(m)?`<div style="display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 10px;border-radius:12px;background:var(--blbg);color:var(--bl);font-size:13px"><span style="flex:1">🌐 ${tr?'Tərcümə olunub ('+(LN[m.tr.lang]||m.tr.lang)+' dilindən)':'Orijinal mətn'}</span><button class="btn" style="min-height:32px;padding:0 12px;font-size:13px" data-act="trtog">${tr?'Orijinalı göstər':'Tərcüməni göstər'}</button></div>`:trBusy[m.id]===1?`<div style="margin:12px 0 0;font-size:13px;color:var(--mut)">🌐 Tərcümə olunur…</div>`:trBusy[m.id]==='key'?`<div style="margin:12px 0 0;font-size:13px;color:var(--mut)">🌐 Tərcümə üçün Hesab menyusunda Claude API açarını qoşun</div>`:'';
+  return bar('Sorğu','inbox')+`<div class="sec" style="margin-top:6px"><div class="card"><div style="display:flex;gap:10px;align-items:center">${av(m.fromName||m.from)}<div style="min-width:0"><b style="display:block">${esc(m.fromName||m.from)}</b><small style="color:var(--mut)">${esc(m.from)} · ${dmy(String(m.date).slice(0,10))} ${String(m.date).slice(11,16)}</small></div></div>${trBar}<h3 style="margin:14px 0 6px;font-size:17px">${esc((tr?m.tr.subject:m.subject)||'(mövzusuz)')}</h3><div style="white-space:pre-wrap;font-size:14.5px;max-height:50vh;overflow:auto;-webkit-user-select:text;user-select:text">${esc((tr?m.tr.body:m.body)||'')}</div></div></div>
   ${(m.files||[]).length?`<div class="sec"><div class="sh"><h2>Əlavələr</h2></div><div class="list" style="padding:0 14px">${m.files.map(f=>`<div class="it"><span class="av" style="background:var(--blbg);color:var(--bl)">${I('doc')}</span><span class="mid"><b>${esc(f.name)}</b><small>${esc(f.type)}</small></span><a class="open" href="/_blob/${esc(f.id)}" target="_blank" rel="noopener">Aç</a></div>`).join('')}</div></div>`:''}
   <div class="sec">${j?`<button class="btn pri" style="width:100%" data-open="${esc(j.id)}">${I('doc')}Təklifə bax: ${esc(j.no)}</button>`:`<button class="btn pri" style="width:100%;min-height:54px" data-act="m2q">${I('plus')}Təklifə çevir — məhsullar özü oxunsun</button>`}
   <div class="btns" style="margin-top:8px">${m.status==='yeni'?`<button class="btn" data-act="mskip">Sorğu deyil — keç</button>`:`<button class="btn" data-act="mback">Yeniyə qaytar</button>`}<a class="btn" href="mailto:${esc(m.from)}?subject=${encodeURIComponent('Re: '+(m.subject||''))}">${I('mail')}Cavab yaz</a></div></div>`}
@@ -1432,6 +1438,7 @@ const PLUS={
   notif:async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){try{localStorage.removeItem('neta-notif-'+today())}catch(_){}notifyDaily();toast('Bildirişlər açıldı ✓')}}catch(_){toast('Bu cihaz bildirişi dəstəkləmir')}render()},
   msg:t=>{cs=t.dataset.x2;go('sorgu')},
   m2q:()=>m2q(),
+  trtog:()=>{trOrig[cs]=!trOrig[cs];render()},
   mskip:()=>setMsg(cs,{status:'kecildi'}),
   mback:()=>setMsg(cs,{status:'yeni'}),
   gshare:(t,x)=>{const o=gp&&gp.out[x];if(o)shareOut(o)},

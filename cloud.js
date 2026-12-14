@@ -148,7 +148,7 @@ const downloads={async save({filename,data}){const b=data instanceof Blob?data:n
 
 /* ---------- Gmail körpüsü ---------- */
 async function mailCall(body){const {data,error}=await sb.functions.invoke('gmail',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m;if(j.code==='no_gmail'){const e=new Error(m);e.code='no_gmail';throw e}}catch(e2){if(e2&&e2.code)throw e2}throw new Error(m)}return data}
-window.netaMail={status:()=>mailCall({action:'status'}).catch(()=>({gelen:false,gonder:false})),send:o=>mailCall({action:'gonder',...o})};
+window.netaMail={status:()=>mailCall({action:'status'}).catch(()=>({gelen:false,gonder:false})),send:o=>mailCall({action:'gonder',...o}),translate:id=>mailCall({action:'tercume',id})};
 const caps={db,assets,sample,downloads,user:{}};
 window.claude={use:async n=>{await ready;if(!(n in caps))throw new Error('yoxdur');return caps[n]}};
 
