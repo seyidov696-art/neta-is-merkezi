@@ -53,7 +53,7 @@ async function check(s){session=s;if(!s){showLogin();return}
   const {data,error}=await sb.rpc('menim_statusum',{p_ad:md.ad||null});
   if(error||!data){showLogin('Serverə qoşulmaq olmadı — interneti yoxlayıb yenidən daxil olun.');session=null;await sb.auth.signOut();return}
   if(data.status!=='tesdiqli'){showWait(s.user.email,data.status==='bagli');return}
-  clearTimeout(waitT);isAdmin=!!data.admin;hideLogin();if(!started){started=true;readyRes();if(isAdmin)adminPoll()}}
+  clearTimeout(waitT);isAdmin=!!data.admin;window.netaUser={email:s.user.email,ad:data.ad||md.ad||s.user.email.split('@')[0],admin:isAdmin};hideLogin();if(!started){started=true;readyRes();if(isAdmin)adminPoll()}}
 
 /* ---------- istifadəçilər (yalnız admin) ---------- */
 const ucss=`#ub{position:fixed;top:10px;right:10px;z-index:35;background:#e0453a;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:700 14px Inter,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
@@ -121,7 +121,8 @@ const db={collection:c=>({onSnapshot(cb,err){const f=()=>cb(snapOf(c));(subs[c]=
 /* ---------- fayllar ---------- */
 const EXT={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
 const assets={async upload(blob){const t=blob.type||'application/octet-stream',id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+'.'+(EXT[t]||'bin');
-  const {error}=await sb.storage.from('fayllar').upload(id,blob,{contentType:t,upsert:false});if(error)throw error;return {id}}};
+  const {error}=await sb.storage.from('fayllar').upload(id,blob,{contentType:t,upsert:false});if(error)throw error;return {id}},
+  async get(id){const {data,error}=await sb.storage.from('fayllar').download(id);if(error)throw error;return data}};
 /* "/_blob/<id>" keçidlərini müvəqqəti imzalı linklərə çevir */
 const urls=new Map();
 async function signMany(ids){ids=[...new Set(ids)].filter(i=>{const u=urls.get(i);return !u||u.exp<Date.now()});if(!ids.length)return;
@@ -143,6 +144,9 @@ sample.limits=async()=>({images:true});
 /* ---------- yükləmə ---------- */
 const downloads={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
 
+/* ---------- Gmail körpüsü ---------- */
+async function mailCall(body){const {data,error}=await sb.functions.invoke('gmail',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m;if(j.code==='no_gmail'){const e=new Error(m);e.code='no_gmail';throw e}}catch(e2){if(e2&&e2.code)throw e2}throw new Error(m)}return data}
+window.netaMail={status:()=>mailCall({action:'status'}).catch(()=>({gelen:false,gonder:false})),send:o=>mailCall({action:'gonder',...o})};
 const caps={db,assets,sample,downloads,user:{}};
 window.claude={use:async n=>{await ready;if(!(n in caps))throw new Error('yoxdur');return caps[n]}};
 

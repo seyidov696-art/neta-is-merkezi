@@ -225,6 +225,7 @@ details.pd>summary{list-style:none;cursor:pointer;border-bottom:1px solid var(--
 .open{color:var(--bl);font-weight:700;text-decoration:none;padding:0 10px;min-height:40px;display:grid;place-items:center;flex:none}
 details.grp>summary{cursor:pointer;font-weight:600;min-height:50px;display:flex;align-items:center;color:var(--mut);font-size:14px;list-style:none}
 @media(prefers-reduced-motion:no-preference){.view{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit}
 @media(min-width:900px){.phone{max-width:960px}.acts2{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.nav{width:min(920px,calc(100% - 24px))}.qs{max-width:560px}}
 
 /* neta-mobile: proqram kimi davranış */
@@ -341,7 +342,7 @@ function autoClose(d){if(!d.reopen&&d.status!=='bagli'&&autoDone(d)){d.status='b
   if(d.status==='bagli'&&d.closedBy!=='manual'&&!autoDone(d)){d.status='tehvil';delete d.closedAt;delete d.closedBy;return 2}return 0}
 const gxMonth=m=>genExp.filter(e=>String(e.date).startsWith(m));
 const gxSum=m=>gxMonth(m).reduce((a,e)=>a+num(e.amount),0);
-function pill(j,c){if(!sold(j))return '<span class="pill p-tek">Təklif</span>';if(c.total>0&&c.paid>=c.total-0.005)return '<span class="pill p-ok">Ödənilib</span>';if(c.paid>0)return '<span class="pill p-debt">Qismən</span>';return '<span class="pill p-debt">Borc</span>'}
+function pill(j,c){if(!sold(j)){const t=TST[j.tst];return t?`<span class="pill ${t[1]}">${t[0]}</span>`:'<span class="pill p-tek">Təklif</span>'}if(c.total>0&&c.paid>=c.total-0.005)return '<span class="pill p-ok">Ödənilib</span>';if(c.paid>0)return '<span class="pill p-debt">Qismən</span>';return '<span class="pill p-debt">Borc</span>'}
 function total(list){const s={sale:0,buy:0,exp:0,saleVat:0,buyVat:0,vatPay:0,total:0,gross:0,ptax:0,net:0,debt:0,supTotal:0,supDebt:0,supPaid:0,inv:0,uninv:0};list.forEach(j=>{const c=calc(j);for(const k in s)s[k]+=c[k]});return s}
 const monthJobs=m=>jobs.filter(j=>String(j.date).startsWith(m)&&sold(j));
 const debtAll=()=>jobs.filter(sold).reduce((a,j)=>a+calc(j).debt,0),supDebtAll=()=>jobs.filter(sold).reduce((a,j)=>a+calc(j).supDebt,0),uninvAll=()=>jobs.filter(sold).reduce((a,j)=>a+calc(j).uninv,0);
@@ -359,13 +360,14 @@ function overHtml(){
   return `<div class="sec"><div class="sh"><h2 style="color:var(--red)">Vaxtı keçən ödənişlər</h2><span class="pill p-red">${o.length}</span></div><div class="list">${o.map(x=>`<button class="it" data-open="${esc(x.j.id)}">${av(x.j.customer)}<span class="mid"><b>${esc(x.j.customer)}</b><small>${x.t} · ${dmy(x.d)}</small></span><span class="rt"><b>${money(x.a,0)}</b><span class="pill ${x.cl}">${Math.round((Date.now()-new Date(x.d))/864e5)} gün</span></span></button>`).join('')}</div></div>`;
 }
 function vHome(){
-  const s=total(monthJobs(month)),h=new Date().getHours(),hi=h<12?'Sabahınız xeyir':h<18?'Günortanız xeyir':'Axşamınız xeyir',pend=jobs.filter(j=>j.status==='teklif').length;
+  const s=total(monthJobs(month)),h=new Date().getHours(),hi=h<12?'Sabahınız xeyir':h<18?'Günortanız xeyir':'Axşamınız xeyir',pend=jobs.filter(j=>j.status==='teklif'&&j.tst!=='redd').length;
   const A=(act,ic,col,t,sub,extra='')=>`<button class="act" ${act}><span class="aic" style="background:${col}">${I(ic)}</span><b>${t}</b><small>${sub}</small>${extra}</button>`;
   return `<div class="hd" style="padding-bottom:22px"><div class="top">${LOGO(44,"rgba(255,255,255,.16)")}<div><div class="nm" style="font-size:19px">Neta İş Mərkəzi</div><div class="hi">${hi}, Emil bəy</div></div><span class="md" onclick="window.netaMenu&&netaMenu()" style="cursor:pointer">${mode==='db'&&!demo?'Hesab ✓':demo?'Nümunə':''}</span></div>
   <div class="hsum"><div><small>Qazanc · ${AY[+month.slice(5,7)-1]}</small><b>${money(s.net-gxSum(month),0)}</b></div><div><small>Alacaq</small><b>${money(debtAll(),0)}</b></div><div><small>Borcumuz</small><b>${money(supDebtAll(),0)}</b></div></div></div>
-  ${note()}${backupNote()}${overHtml()}
+  ${note()}${backupNote()}${todayHtml()}
   <div class="sec"><div class="sh"><h2>Nə etmək istəyirsiniz?</h2></div><div class="acts2">
   ${A('data-act="newq"','plus','#1f6fe5','Yeni təklif ver','Müştəri + məhsul → təklif PDF')}
+  ${A('data-go="inbox"','mail','#e0453a','Gələn sorğular','Maildən gələnlər → təklif',inbox.some(m=>m.status==='yeni')?`<i class="badge">${inbox.filter(m=>m.status==='yeni').length}</i>`:'')}
   ${A('data-act="pick" data-p="gen"','doc','#7b5cff','Sənəd hazırla','Təklifə müqavilə, akt, faktura',pend?`<i class="badge">${pend}</i>`:'')}
   ${A('data-act="pick" data-p="scan"','cam','#0aa5b8','Sənəd yüklə / skan','PDF və ya şəkil — özü oxunur')}
   ${A('data-act="pick" data-p="pay"','coin','#10a05c','Ödəniş yaz','Müştəridən və ya təchizatçıya')}
@@ -393,7 +395,7 @@ let pk=null;
 const PKT={gen:['Sənəd hazırla','Hansı təklif üçün? Şirkət adı və ya təklif № yazın'],scan:['Sənəd yüklə / skan','Sənəd hansı təklifə aiddir?'],pay:['Ödəniş yaz','Ödəniş hansı təklif üzrədir?'],exp:['Xərc yaz','Xərc hansı təklif üzrədir?'],buy:['Alış qaiməsi yaz','Mal hansı təklif üçün alınıb?']};
 function openPick(p){pk={p,q:''};modal.innerHTML=`<div class="qs"><h3>${PKT[p][0]}</h3><p class="hint2" style="margin:0 0 8px">${PKT[p][1]}</p><label class="srch" style="margin:0;box-shadow:none;background:var(--soft)">${I('search')}<input id="pkq" type="search" placeholder="Məs: Universal, NG-2026-0230…" autocomplete="off"></label><div id="pkr" style="margin-top:10px">${pickList()}</div>
   ${p==='scan'?'<button class="add" data-act="hubnew" style="margin-top:10px">Yeni təklif kimi aç (müştəri sənədindən)</button>':''}<div class="btns" style="grid-template-columns:1fr;margin-top:12px"><button class="btn" data-act="close">Bağla</button></div></div>`;modal.hidden=false;setTimeout(()=>{const i=document.getElementById('pkq');if(i)i.focus()},80)}
-function pickList(){const q=pk.q;let a=jobs.filter(j=>(pk.p==='scan'||!isClosed(j))&&hit([j.customer,j.no,j.voen,...(j.items||[]).map(i=>i.brand+' '+i.name)],q));
+function pickList(){const q=pk.q;let a=jobs.filter(j=>(pk.p==='scan'||!isDead(j))&&hit([j.customer,j.no,j.voen,...(j.items||[]).map(i=>i.brand+' '+i.name)],q));
   if(pk.p==='gen')a=a.sort((x,y)=>(x.status==='teklif'?0:1)-(y.status==='teklif'?0:1));
   a=a.slice(0,12);if(!a.length)return `<div class="empty">${pk.p==='scan'?'Tapılmadı':'Açıq təklif tapılmadı. Bağlanmış işlər Təkliflər → Bağlanmış bölməsindədir.'}</div>`;
   return `<div class="list" style="box-shadow:none;border:1px solid var(--line)">${a.map(j=>{const c=calc(j);return `<button class="it" data-act="pkgo" data-x2="${esc(j.id)}">${av(j.customer)}<span class="mid"><b>${esc(j.customer||'—')}</b><small>${esc(j.no)} · ${short(j.date)}</small></span><span class="rt"><b>${money(c.total,0)}</b>${pill(j,c)}</span></button>`}).join('')}</div>`}
@@ -407,14 +409,16 @@ function pickGo(id){const p=pk.p;pk=null;modal.hidden=true;modal.innerHTML='';cu
 function match(j){
   if(fil==='teklif'&&j.status!=='teklif')return false;
   if(fil==='debt'&&!(sold(j)&&calc(j).debt>0.005))return false;
-  if(fil==='act'&&isClosed(j))return false;
+  if(fil==='act'&&isDead(j))return false;
+  if(fil==='redd'&&!(!sold(j)&&j.tst==='redd'))return false;
+  if(fil==='teklif'&&j.tst==='redd')return false;
   if(fil==='open'&&(isClosed(j)||j.status==='teklif'))return false;
   if(fil==='done'&&!isClosed(j))return false;
   const q=SQ.q;if(!q)return true;const h=[j.customer,j.no,j.note,j.voen,...(j.items||[]).map(i=>i.brand+' '+i.name)].join(' ').toLocaleLowerCase('az');
   return q.toLocaleLowerCase('az').split(/\s+/).every(w=>h.includes(w));
 }
 function vList(){
-  const ch=[['act','Açıq'],['teklif','Təkliflər'],['open','Davam edən'],['debt','Borclar'],['done','Bağlanmış'],['all','Hamısı']];
+  const ch=[['act','Açıq'],['teklif','Təkliflər'],['open','Davam edən'],['debt','Borclar'],['done','Bağlanmış'],['redd','Rədd'],['all','Hamısı']];
   return `<div class="bar"><h1>Təkliflər</h1><button class="rb" data-act="new" aria-label="Yeni iş">${I('plus')}</button></div>
   <label class="srch">${I('search')}<input id="q" type="search" placeholder="Müştəri, təklif №, məhsul…" value="${esc(SQ.q)}" aria-label="Axtar"></label>
   <div class="chips">${ch.map(([k,t])=>`<button class="chip ${fil===k?'on':''}" data-fil="${k}">${t}</button>`).join('')}</div>${note()}
@@ -456,8 +460,8 @@ function vDetail(){
   <div class="steps"><span class="fill" style="width:${si/3*75}%"></span>${SK.map((k,n)=>`<button class="${n<=si?'on':''}" data-act="setst" data-s="${k}"><i>${n<si?'✓':n+1}</i>${ST[k]}</button>`).join('')}</div></div>
   <div class="acts" style="margin-top:0"><button data-act="gen"><span class="ic">${I('doc')}</span>Sənəd hazırla</button><button data-act="qpay" data-p="in"><span class="ic">${I('coin')}</span>Ödəniş yaz</button><button data-act="qexp"><span class="ic">${I('car')}</span>Xərc yaz</button></div>
   ${note()}${isClosed(j)?`<div class="sec" style="margin-top:6px"><div class="card" style="display:flex;align-items:center;gap:10px;border:2px solid var(--grn)"><span class="dot" style="background:var(--grn);color:#fff">${I('check')}</span><span style="flex:1"><b style="display:block">Bu iş bağlanıb</b><small style="color:var(--mut)">${j.closedAt?dmy(j.closedAt)+' · ':''}Seçim siyahılarında görünmür</small></span><button class="btn" style="min-height:40px;padding:0 12px" data-act="reopen">Yenidən aç</button></div></div>`:''}
-  <div class="tabs">${[['umumi','Ümumi'],['pul','Pul'],['sened','Sənədlər']].map(([k,t])=>`<button class="${dtab===k?'on':''}" data-act="dtab" data-p="${k}">${t}</button>`).join('')}</div>
-  ${dtab==='umumi'?`<div class="sec" style="margin-top:6px"><div class="card"><div class="big"><span style="color:var(--mut)">Xalis qazanc</span><b style="color:${!c.hasBuy?'var(--mut)':c.net>=0?'var(--grn)':'var(--red)'}">${c.hasBuy?money(c.net):'—'}</b></div>${c.hasBuy?split(c):''}
+  <div class="tabs" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['umumi','Ümumi'],['pul','Pul'],['sened','Sənəd'],['tar','Tarixçə']].map(([k,t])=>`<button class="${dtab===k?'on':''}" data-act="dtab" data-p="${k}">${t}</button>`).join('')}</div>
+  ${dtab==='umumi'?tstCard(j)+yolCard(j):''}${dtab==='tar'?logHtml(j):''}${dtab==='umumi'?`<div class="sec" style="margin-top:6px"><div class="card"><div class="big"><span style="color:var(--mut)">Xalis qazanc</span><b style="color:${!c.hasBuy?'var(--mut)':c.net>=0?'var(--grn)':'var(--red)'}">${c.hasBuy?money(c.net):'—'}</b></div>${c.hasBuy?split(c):''}
   <div class="row2" style="margin-top:14px"><span>Satış (ƏDV-siz)</span><b>${money(c.sale)}</b></div><div class="row2" style="margin-top:6px"><span>Ödəniləcək ƏDV</span><b>${money(c.vatPay)}</b></div>${c.hasBuy?'':`<p class="warn">Alış hələ qeyd olunmayıb — qazanc alış qaiməsi yazılandan sonra hesablanacaq.</p>${sold(j)?`<button class="btn pri" style="width:100%;margin-top:8px" data-act="qpay" data-p="buy">${I('plus')}Alış qaiməsi əlavə et</button>`:''}`}</div></div>
 
   <div class="sec"><div class="sh"><h2>Məhsullar</h2></div><div class="list">${items||'<div class="empty">Məhsul yoxdur</div>'}</div></div>
@@ -514,7 +518,7 @@ function newPay(side,d){const c=calc(d),t=today();if(side==='inv')return {date:t
 function vForm(){
   const d=draft,opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
   const items=d.items.map((i,k)=>`<div class="pc"><div class="t"><input class="bin" data-i="${k}" data-k="brand" value="${esc(i.brand==='Digər'?'':i.brand)}" placeholder="Brend" list="bl" aria-label="Brend"><input data-i="${k}" data-k="name" value="${esc(i.name)}" placeholder="Model / məhsul adı" list="pl"><button type="button" class="xb" data-act="rmi" data-x="${k}" aria-label="Sil">${I('x')}</button></div>
-  <div class="n3"><label>Say<input data-i="${k}" data-k="qty" inputmode="decimal" value="${esc(i.qty)}"></label><label>Vahid<input data-i="${k}" data-k="unit" value="${esc(i.unit||'ədəd')}" list="ul"></label><label>Satış qiyməti ₼<input data-i="${k}" data-k="sell" inputmode="decimal" value="${esc(i.sell)}" placeholder="0"></label></div></div>`).join('');
+  <div class="n3"><label>Say<input data-i="${k}" data-k="qty" inputmode="decimal" value="${esc(i.qty)}"></label><label>Vahid<input data-i="${k}" data-k="unit" value="${esc(i.unit||'ədəd')}" list="ul"></label><label>Satış qiyməti ₼<input data-i="${k}" data-k="sell" inputmode="decimal" value="${esc(i.sell)}" placeholder="0"></label></div><div id="bmh${k}">${bmHint(i)}</div></div>`).join('');
   const exps=d.expenses.map((e,k)=>`<div class="pc"><div class="etype">${EXP.map(t=>`<button type="button" class="${e.type===t?'on':''}" data-act="etype" data-x="${k}" data-t="${t}">${t}</button>`).join('')}</div>
   <div class="t" style="margin-top:8px"><input data-e="${k}" data-k="amount" inputmode="decimal" value="${esc(e.amount)}" placeholder="Məbləğ ₼" style="max-width:40%"><input data-e="${k}" data-k="note" value="${esc(e.note)}" placeholder="Qeyd" style="font-weight:500"><button type="button" class="xb" data-act="rme" data-x="${k}" aria-label="Sil">${I('x')}</button></div></div>`).join('');
   return `<div class="fbar"><button class="cx" data-act="cancel">Ləğv</button><h1>${d.id?'Düzəliş':'Yeni təklif'}</h1><button class="sv" data-act="save">Saxla</button></div>
@@ -526,7 +530,7 @@ function vForm(){
 <datalist id="sl">${supAgg().map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
   <datalist id="pl">${prodAgg().map(p=>`<option value="${esc(p.name)}">${esc(p.brand)}</option>`).join('')}</datalist><datalist id="ul">${Object.keys(UN).map(u=>`<option value="${u}">`).join('')}</datalist><datalist id="bl">${allBrands().map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
   <details class="grp more" ${d.id?'':''}><summary>${I('grid')}&nbsp; Əlavə məlumat: rekvizitlər, xərclər, ödənişlər, mərhələ</summary>
-  <h3>Alıcının rekvizitləri <small style="font-weight:500">(sənəd hazırlayanda da yazmaq olar)</small></h3><div class="two"><label class="fl"><span>VÖEN</span><input data-f="voen" value="${esc(d.voen)}" inputmode="numeric" placeholder="—"></label><label class="fl"><span>Telefon</span><input data-f="phone" value="${esc(d.phone)}" inputmode="tel" placeholder="—"></label></div>${REK.map(([k,t])=>`<label class="fl"><span>${t}</span><input data-r="${k}" value="${esc((d.rek||{})[k])}" placeholder="—"></label>`).join('')}
+  <h3>Alıcının rekvizitləri <small style="font-weight:500">(sənəd hazırlayanda da yazmaq olar)</small></h3><div class="two"><label class="fl"><span>VÖEN</span><input data-f="voen" value="${esc(d.voen)}" inputmode="numeric" placeholder="—"></label><label class="fl"><span>Telefon</span><input data-f="phone" value="${esc(d.phone)}" inputmode="tel" placeholder="—"></label></div><label class="fl"><span>E-poçt (təklif mail ilə göndərilir)</span><input data-f="email" type="email" inputmode="email" value="${esc(d.email||'')}" placeholder="—"></label>${REK.map(([k,t])=>`<label class="fl"><span>${t}</span><input data-r="${k}" value="${esc((d.rek||{})[k])}" placeholder="—"></label>`).join('')}
   <h3>Xərclər</h3>${exps}<button type="button" class="add" data-act="adde">+ Xərc əlavə et (taksi, çatdırılma…)</button>
   ${payEd(d)}
   <div><h3>Vəziyyət və sənədlər</h3><label class="fl"><span>Mərhələ</span><select data-f="status">${SK.map(k=>`<option value="${k}" ${d.status===k?'selected':''}>${ST[k]}</option>`).join('')}</select></label>
@@ -560,7 +564,7 @@ function vReport(){
   <div class="sec"><div class="sh"><h2>Bu ayın işləri</h2><span class="pill">${mj.length}</span></div>${rows(mj,'Bu ay satış olmayıb')}
   ${mj.some(j=>!calc(j).hasBuy)?`<p class="warn" style="margin:10px 4px 0">${mj.filter(j=>!calc(j).hasBuy).length} işdə alış qaiməsi yazılmayıb — qazanc onlarda artıq görünür.</p>`:''}
   ${pend.length?`<p style="color:var(--mut);font-size:13px;margin:10px 4px 0">Bu ay verilmiş ${pend.length} təklif hələ təsdiqlənmədiyi üçün hesabata daxil deyil.</p>`:''}</div>
-  <div class="sec"><div class="btns">${downloads?`<button class="btn pri" data-act="csv">${I('dl')}Excel-ə yüklə</button>`:''}<button class="btn" data-act="copy">${I('copy')}Mühasibə kopyala</button></div>
+  ${convHtml()}<div class="sec"><button class="btn pri" style="width:100%;min-height:54px;margin-bottom:10px" data-act="mpak">${I('zip')}Mühasib paketi — Excel + bütün sənədlər</button><div class="btns">${downloads?`<button class="btn" data-act="csv">${I('dl')}Excel-ə yüklə</button>`:''}<button class="btn" data-act="copy">${I('copy')}Mühasibə kopyala</button></div>
   <details class="set"><summary>Vergi faizləri</summary><div class="grp"><div class="two"><label class="fl"><span>ƏDV %</span><input id="sv" inputmode="decimal" value="${esc(settings.vat)}"></label><label class="fl"><span>Mənfəət vergisi %</span><input id="stx" inputmode="decimal" value="${esc(settings.tax)}"></label></div></div><button class="btn" style="width:100%" data-act="saveSet">Saxla</button></details></div>`;
 }
 const lc=x=>String(x||'').trim().toLocaleLowerCase('az');
@@ -602,14 +606,14 @@ function vSup(){const c=supAgg().find(x=>lc(x.name)===lc(curS));if(!c)return vSu
   return pHead(c,'sups','Ümumi alış (ƏDV ilə)','Borcumuz',`<button data-act="cpent" data-x="s"><span class="ic">${I('copy')}</span>Rekvizit</button><button data-go="sups"><span class="ic">${I('truck')}</span>Hamısı</button><button data-act="new"><span class="ic">${I('plus')}</span>Yeni iş</button>`)+
   `<div class="sec" style="margin-top:0"><div class="sh"><h2>Rekvizitlər</h2></div>${rekCard(c)}</div><div class="sec"><div class="sh"><h2>Bu təchizatçıdan alınan işlər</h2></div>${rows(sortJ(c.jobs),'Hələ iş yoxdur')}</div>`}
 function prodAgg(){const m=new Map();sortJ(jobs).reverse().forEach(j=>(j.items||[]).forEach(i=>{if(!i.name)return;const k=lc(i.brand+' '+i.name);let p=m.get(k);if(!p){p={brand:i.brand,name:i.name,qty:0,h:[],lastBuy:0,lastSell:0,last:''};m.set(k,p)}
-  p.h.unshift({j,qty:num(i.qty),buy:num(i.buy),sell:num(i.sell)});if(sold(j))p.qty+=num(i.qty);if(num(i.buy))p.lastBuy=num(i.buy);if(num(i.sell))p.lastSell=num(i.sell);if(supOf(j,i))p.lastSup=supOf(j,i);p.last=j.date}));return [...m.values()].sort((a,b)=>String(b.last).localeCompare(String(a.last)))}
+  p.h.unshift({j,qty:num(i.qty),buy:num(i.buy),sell:num(i.sell)});if(sold(j))p.qty+=num(i.qty);if(num(i.buy))p.lastBuy=num(i.buy);if(num(i.sell))p.lastSell=num(i.sell);if(supOf(j,i))p.lastSup=supOf(j,i);p.last=j.date}));return [...m.values()].map(bmApply).sort((a,b)=>String(b.last).localeCompare(String(a.last)))}
 const prodsF=()=>prodAgg().filter(p=>hit([p.brand,p.name],SQ.pq));
 const prodList=l=>l.length?`<div class="list">${l.map(p=>`<details class="pd"><summary class="it">${av(p.brand)}<span class="mid"><b>${p.brand==='Digər'?'':esc(p.brand)+' '}${esc(p.name)}</b><small>${p.qty} əd satılıb · alış ${money(p.lastBuy,0)}</small></span><span class="rt"><b>${money(p.lastSell,0)}</b><small>son satış</small></span></summary>
   <div style="padding:0 14px 10px">${p.h.map(x=>`<button class="it lnk" data-open="${esc(x.j.id)}" style="padding:8px 0"><span class="mid"><b style="font-size:14px">${esc(x.j.customer||'—')}</b><small>${dmy(x.j.date)} · ${esc(ST[x.j.status]||'')}</small></span><span class="rt"><b style="font-size:14px">${x.qty} × ${money(x.sell,0)}</b><small>alış ${money(x.buy,0)}</small></span></button>`).join('')}</div></details>`).join('')}</div>`:'<div class="empty">Məhsul yoxdur. İşlərə əlavə etdiyiniz məhsullar burada toplanır.</div>';
-function vProds(){return bar('Məhsullar','more')+sbox('pq','Brend, model…')+`<p class="hint2" style="margin:10px 20px 0">Yeni işdə modeli yazanda son alış və satış qiyməti özü dolur.</p><div class="sec" id="pres" style="margin-top:10px">${prodList(prodsF())}</div>`}
+function vProds(){return bar('Məhsullar','more')+sbox('pq','Brend, model…')+`<p class="hint2" style="margin:10px 20px 0">Yeni işdə modeli yazanda son alış və satış qiyməti özü dolur.</p><div class="sec" id="pres" style="margin-top:10px">${prodList(prodsF())+bmList()}</div>`}
 function vMore(){const T=(v,ic,c,t,sub)=>`<button class="tile mt" data-go="${v}"><div class="ic ${c}">${I(ic)}</div><b style="font-size:16px">${t}</b><span>${sub}</span></button>`;
   return bar('Bölmələr')+`<div class="sec" style="margin-top:8px"><div class="tiles">${T('custs','users','c-pu','Müştərilər',custAgg().length+' şirkət')}${T('prods','tag','c-gr','Məhsullar',prodAgg().length+' model')}${T('sups','truck','c-or','Təchizatçılar',supAgg().length+' firma')}${T('docs','doc','c-bl','Sənədlər',jobs.reduce((s,j)=>s+(j.files||[]).length,0)+' fayl')}${T('report','chart','c-bl','Hesabat','ay sonu, vergilər')}${T('list','search','c-pu','Axtarış','bütün işlər')}${T('backup','dl','c-gr','Ehtiyat nüsxə',settings.lastBackup?'son: '+dmy(settings.lastBackup):'hələ yoxdur')}</div></div>`}
-const LIVE={q:['res',()=>rows(jobs.filter(match),'Heç nə tapılmadı')],dq:['dres',()=>docList(docsF())],cq:['cres',()=>custList(custsF())],pq:['pres',()=>prodList(prodsF())],sq:['sres',()=>supList(supsF())]};
+const LIVE={q:['res',()=>rows(jobs.filter(match),'Heç nə tapılmadı')],dq:['dres',()=>docList(docsF())],cq:['cres',()=>custList(custsF())],pq:['pres',()=>prodList(prodsF())+bmList()],sq:['sres',()=>supList(supsF())]};
 /* ===== Sənəd generatoru ===== */
 const SELLER={full:'Seyidov Emil Mübariz oğlu',short:'Seyidov Emil',voen:'1102783292',bank:'Rabitəbank ASC, Sahil filialı',kod:'507280',bankVoen:'9900001061',mh:'AZ61NABZ01350100000000006944',swift:'RBTAAZ22',iban:'AZ84RBTA10410400170944302772'};
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
@@ -826,7 +830,7 @@ function drawGen(){const j=jobs.find(x=>x.id===cur),o=gp.o;if(!gp.rek)gp.rek={vo
   ${needR?`<details class="grp" style="box-shadow:none;background:var(--soft)" ${gp.nmOpen?'open':''}><summary>${I('tag')}&nbsp; Malların sənəddəki adı ${gp.names.some(Boolean)?'<span class="pill p-ok" style="margin-left:6px">e-qaimədən</span>':''}</summary><p class="hint2" style="margin:0 0 6px">Boş qalsa, təklifdəki ad yazılır. Alış e-qaiməsi skan edilibsə, oradakı rəsmi ad özü gəlir.</p>${itemsRows(j).map((i,k)=>`<label class="fl"><span>${E(fullName(i))} — ${E(i.qty)} ${E(i.unit||'ədəd')}</span><input id="g_n${k}" value="${E(gp.names[k]||'')}" placeholder="${E(fullName(i))}"></label>`).join('')}</details>`:''}
   ${w.length?`<p class="warn">Çatışmır: ${E(w.join(', '))}. Sənəd boş xanalarla hazırlanacaq.</p>`:''}
   ${gp.busy?`<div class="busy"><span class="spin"></span>${E(gp.busy)}</div>`:''}
-  ${gp.out.length?`<div class="plist">${gp.out.map((x,k)=>`<div class="pr"><span class="dot c-gr">${I('check')}</span><span class="mid"><b>${E(x.title)}</b><small>${E(x.name)}</small></span>${x.url?`<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">Aç</a>`:''}${downloads?`<button class="open lnk" data-act="gdl" data-x="${k}">Yüklə</button>`:''}</div>`).join('')}</div>`:''}
+  ${gp.out.length?`<div class="plist">${gp.out.map((x,k)=>`<div class="pr"><span class="dot c-gr">${I('check')}</span><span class="mid"><b>${E(x.title)}</b><small>${E(x.name)}</small></span>${x.url?`<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">Aç</a>`:''}${downloads?`<button class="open lnk" data-act="gdl" data-x="${k}">Yüklə</button>`:''}</div><div class="btns" style="margin:4px 0 8px"><button class="btn" style="min-height:40px" data-act="gshare" data-x="${k}">${I('share')}Paylaş</button><button class="btn" style="min-height:40px" data-act="gmail" data-x="${k}">${I('mail')}Mail ilə</button></div>`).join('')}</div>`:''}
   <div class="btns" style="margin-top:12px"><button class="btn" data-act="close">Bağla</button><button class="btn pri" data-act="gmake" ${gp.busy?'disabled':''}>${gp.out.length?'Yenidən hazırla':'Hazırla'}</button></div></div>`}
 function readGen(){const v=id=>{const n=document.getElementById(id);return n?n.value:null},o=gp.o;if(gp.names)gp.names=gp.names.map((x,k)=>{const y=v('g_n'+k);return y!=null?y.trim():x});gp.nmOpen=!!([...document.querySelectorAll('.qs details')].find(d=>d.querySelector('[id^=g_n]'))||{}).open;if(gp.rek)['voen','director','bank','bankCode','bankVoen','account','corrAccount','swift','phone','address'].forEach(k=>{const x=v('r_'+k);if(x!=null)gp.rek[k]=x.trim()});
   o.date=v('g_date')||o.date;if(v('g_days')!=null)o.days=Math.max(1,Math.round(num(v('g_days')))||7);if(v('g_sub')!=null)o.subject=v('g_sub');if(v('g_pay')!=null)o.payTerm=v('g_pay').trim();
@@ -841,7 +845,7 @@ async function makeDocs(){readGen();let j=jobs.find(x=>x.id===cur);if(!j||!gp.se
       let id=null,url=URL.createObjectURL(blob);if(assets){gp.busy=d.t+' saxlanır…';drawGen();id=(await assets.upload(blob)).id;url='/_blob/'+id}
       gp.out.push({k,title:d.t,name,blob,url});if(id)files.push({ids:[id],name,kind:'pdf',docType:k,number:num_||'',date:o.date,addedAt:new Date().toISOString(),gen:true})}
     gp.busy='Saxlanır…';drawGen();
-    await quick(d=>{prep(d);d.files=(d.files||[]).filter(f=>!(f.gen&&files.some(n=>n.docType===f.docType)));d.files.push(...files);gp.sel.forEach(k=>{if(DOCS[k])d.docs[k]=true});if(d.status==='teklif'&&gp.sel.some(k=>k!=='teklif'))d.status='tesdiq';d.docDate=o.date;if(gp.names&&gp.sel.some(s=>s!=='teklif'))d.docNames=gp.names.slice();
+    await quick(d=>{prep(d);d.files=(d.files||[]).filter(f=>!(f.gen&&files.some(n=>n.docType===f.docType)));d.files.push(...files);gp.sel.forEach(k=>{if(DOCS[k])d.docs[k]=true});if(d.status==='teklif'&&gp.sel.some(k=>k!=='teklif'))d.status='tesdiq';d.docDate=o.date;if(gp.sel.includes('teklif')&&!sold(d)&&!d.tst)d.tst='hazir';if(gp.names&&gp.sel.some(s=>s!=='teklif'))d.docNames=gp.names.slice();
       if(gp.sel.some(s=>['muqavile','protokol','akt'].includes(s))){d.conNo=o.conNo;d.conEnd=o.conEnd}if(gp.sel.includes('faktura'))d.invNo=o.invNo});
     const cn=parseInt(o.conNo),iv=parseInt(o.invNo),ns={...settings};if(gp.sel.some(s=>['muqavile','protokol','akt'].includes(s))&&cn>num(ns.lastContract))ns.lastContract=cn;if(gp.sel.includes('faktura')&&iv>num(ns.lastInvoice))ns.lastInvoice=iv;
     const qn=parseInt(String(j.no).split('-').pop());if(gp.sel.includes('teklif')&&qn>num(ns.lastQuote))ns.lastQuote=qn;
@@ -884,13 +888,13 @@ function vBackup(){const lb=settings.lastBackup;return bar('Ehtiyat nüsxə','mo
 function navDraw(){
   const b=document.querySelectorAll('.nav button'),L=[['home','Ana səhifə'],['list','Təkliflər'],['coin','Pul'],['chart','Hesabat']];
   b.forEach((x,k)=>{x.innerHTML=I(L[k][0])+(L[k][1]?`<span>${L[k][1]}</span>`:'');});
-  b[0].classList.toggle('on',view==='home');b[1].classList.toggle('on',view==='list'||view==='detail');b[2].classList.toggle('on',view==='money');b[3].classList.toggle('on',['more','custs','cust','prods','sups','sup','report','backup','docs'].includes(view));
+  b[0].classList.toggle('on',view==='home');b[1].classList.toggle('on',view==='list'||view==='detail');b[2].classList.toggle('on',view==='money');b[3].classList.toggle('on',['more','custs','cust','prods','sups','sup','report','backup','docs','inbox','sorgu'].includes(view));
   document.querySelector('.nav').style.display=view==='form'?'none':'';
 }
 function render(){
   navDraw();
   if(mode==='loading'){app.innerHTML='<div class="loading">Yüklənir…</div>';return}
-  app.innerHTML='<div class="view">'+(view==='home'?vHome():view==='list'?vList():view==='detail'?vDetail():view==='form'?vForm():view==='docs'?vDocs():view==='more'?vMore():view==='custs'?vCusts():view==='cust'?vCust():view==='prods'?vProds():view==='sups'?vSups():view==='sup'?vSup():view==='backup'?vBackup():view==='money'?vMoney():vReport())+'</div>';
+  app.innerHTML='<div class="view">'+(view==='home'?vHome():view==='list'?vList():view==='detail'?vDetail():view==='form'?vForm():view==='docs'?vDocs():view==='more'?vMore():view==='custs'?vCusts():view==='cust'?vCust():view==='prods'?vProds():view==='sups'?vSups():view==='sup'?vSup():view==='backup'?vBackup():view==='money'?vMoney():view==='inbox'?vInbox():view==='sorgu'?vSorgu():vReport())+'</div>';
 }
 function go(v){if(v==='detail'&&view!=='detail'&&view!=='form')dtab='umumi';view=v;delArm=false;render();scrollTo(0,0)}
 
@@ -1063,7 +1067,7 @@ async function saveSup(d){
   for(const n of ns){if(suppliers.some(x=>lc(x.name)===lc(n)))continue;const rec={name:n,voen:'',phone:'',rek:{},note:'',updatedAt:new Date().toISOString()};
     if(mode==='db'){try{await db.collection('techizatcilar').doc(keyOf(n,'')).set(rec)}catch(_){}}else suppliers.push(rec)}
 }
-async function persist(d){
+async function persist(d){addLog(d);
   if(mode==='db'){const{id,...body}=d;await db.doc('isler/'+d.id).set(body);if(!jobs.some(x=>x.id===d.id)){jobs=sortJ([...(demo?[]:jobs),d]);demo=false}else jobs=sortJ(jobs.map(x=>x.id===d.id?d:x))}
   else jobs=sortJ([...jobs.filter(x=>x.id!==d.id),d]);
 }
@@ -1074,7 +1078,7 @@ async function save(){
   d.paid=d.payIn.reduce((a,p)=>a+p.amount,0);d.supPaid=0;d.supplier='';
   const smp=demo&&/^s\d$/.test(d.id||'');if(!d.id||smp){d.id='j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(smp)d.no=nextNo()}
   delete d._q;delete d._scan;d.updatedAt=new Date().toISOString();autoClose(d);
-  try{await persist(d);saveCust(d);saveSup(d);toast(mode==='db'?'Yadda saxlanıldı':'Sınaq rejimi: yalnız bu baxışda')}catch(e){toast('Saxlamaq olmadı');return}
+  try{await persist(d);saveCust(d);saveSup(d);if(d.fromMail)setMsg(d.fromMail,{status:'teklif',jobId:d.id});toast(mode==='db'?'Yadda saxlanıldı':'Sınaq rejimi: yalnız bu baxışda')}catch(e){toast('Saxlamaq olmadı');return}
   const ag=afterGen;afterGen=null;draft=null;cur=d.id;go('detail');if(ag){openGen(ag==='auto'?null:ag);if(Array.isArray(ag))makeDocs()}
 }
 async function quick(fn,noAuto){const j=jobs.find(x=>x.id===cur);if(!j)return;const d=clone(j);fn(d);if(!noAuto){const r=autoClose(d);if(r)setTimeout(()=>toast(r===1?'Hər şey tamamlandı — iş bağlandı ✓':'Hələ tamamlanmayıb — iş yenidən açıldı'),2700)}
@@ -1099,6 +1103,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.open){cur=t.dataset.open;go('detail');return}
   if(t.dataset.fil){fil=t.dataset.fil;render();return}
   const a=t.dataset.act,x=+t.dataset.x;
+  if(a&&PLUS[a]){PLUS[a](t,x,e);return}
   if(a==='new'){draft=newJob();go('form')}
   else if(a==='search'){fil='act';go('list');setTimeout(()=>{const i=document.getElementById('q');if(i)i.focus()},50)}
   else if(a==='debts'){fil='debt';go('list')}
@@ -1255,7 +1260,7 @@ function onInput(e){
   if(LIVE[t.id]){SQ[t.id]=t.value;const [cid,fn]=LIVE[t.id],r=document.getElementById(cid);if(r)r.innerHTML=fn();return}
   if(!draft||view!=='form')return;const k=t.dataset.k;
   if(t.dataset.f)draft[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;
-  else if(t.dataset.i!=null&&k)draft.items[+t.dataset.i][k]=t.value;
+  else if(t.dataset.i!=null&&k){draft.items[+t.dataset.i][k]=t.value;if(k==='name'||k==='brand'||k==='sell'){const h=document.getElementById('bmh'+t.dataset.i);if(h)h.innerHTML=bmHint(draft.items[+t.dataset.i])}}
   else if(t.dataset.e!=null&&k)draft.expenses[+t.dataset.e][k]=t.value;
   else if(t.dataset.d)draft.docs[t.dataset.d]=t.checked;
   else if(t.dataset.r){draft.rek=draft.rek||{};draft.rek[t.dataset.r]=t.value}
@@ -1263,6 +1268,171 @@ function onInput(e){
   const l=document.getElementById('live');if(l)l.innerHTML=liveHtml(calc(draft));
 }
 app.addEventListener('input',onInput);app.addEventListener('change',e=>{const t=e.target;if(t.dataset.up==='restore'){if(t.files[0])restoreJson(t.files[0]);t.value='';return}if(t.dataset.up){handleFiles(t.files);t.value='';return}if(t.type==='checkbox'||t.tagName==='SELECT')onInput(e);if(t.dataset.f==='customer'&&draft)custFill();if(t.dataset.k==='name'&&t.dataset.i!=null&&draft)prodFill(+t.dataset.i)});
+
+/* ===== NETA PLUS: sorğular, təklif vəziyyəti, malın yolu, xatırlatmalar, mühasib paketi, tarixçə, qiymət yaddaşı ===== */
+Object.assign(P,{mail:'M3 6h18v12H3zM3 7l9 6 9-6',send:'M3 11l18-8-8 18-2-8z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',share:'M12 3v12M7 8l5-5 5 5M5 13v7h14v-7',hist:'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4l3 2',zip:'M6 3h9l4 4v14H6zM11 3v2M11 7v2M11 11v2'});
+let inbox=[],cs=null,mailOk=null;
+const who=()=>(window.netaUser&&(window.netaUser.ad||window.netaUser.email))||'Siz';
+const addDays=(d,n)=>{const x=new Date(d||today());x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const daysSince=d=>d?Math.floor((Date.now()-new Date(d))/864e5):0;
+const isDead=j=>isClosed(j)||(!sold(j)&&j.tst==='redd');
+const TST={hazir:['PDF hazırdır','p-tek'],gonderildi:['Göndərildi','p-tek'],gozlenir:['Cavab gözlənilir','p-debt'],redd:['Rədd edildi','p-red']};
+const RREAS=['Qiymət baha','Müddət uzun','Başqasından aldı','Cavab vermədi','Layihə dayandı','Digər'];
+async function getBlob(id){if(assets&&assets.get)return assets.get(id);const r=await fetch('/_blob/'+id);if(!r.ok)throw new Error('Fayl tapılmadı');return r.blob()}
+
+/* ---- 6: tarixçə ---- */
+function addLog(d){const o=jobs.find(x=>x.id===d.id),L=[],sum=(a,f='amount')=>(a||[]).reduce((s,p)=>s+num(p[f]),0);
+  const arr=(k,name)=>{const a=(o&&o[k])||[],b=d[k]||[];if(b.length>a.length)L.push(name+' əlavə olundu');else if(b.length<a.length)L.push(name+' silindi');else if(JSON.stringify(a)!==JSON.stringify(b))L.push(name+' dəyişdirildi')};
+  if(!o)L.push('İş yaradıldı'+(d.fromMail?' (maildən)':''));else{
+    if(o.status!==d.status)L.push('Mərhələ: '+ST[o.status]+' → '+ST[d.status]);
+    if((o.tst||'')!==(d.tst||'')&&d.tst)L.push('Təklif: '+(d.tst==='redd'?'rədd edildi'+(d.rejReason?' ('+d.rejReason+')':''):TST[d.tst]?TST[d.tst][0]:d.tst));
+    if(o.customer!==d.customer)L.push('Müştəri: '+o.customer+' → '+d.customer);
+    const a=total([o]).total,b=total([d]).total;if(Math.abs(a-b)>0.005)L.push('Məbləğ: '+money(a,0)+' → '+money(b,0));
+    const pi=sum(d.payIn)-sum(o.payIn);if(pi>0.005)L.push('Müştəri ödənişi: +'+money(pi));else arr('payIn','Müştəri ödənişi');
+    const po=sum(d.payOut)-sum(o.payOut);if(po>0.005)L.push('Təchizatçıya ödəniş: '+money(po));else arr('payOut','Təchizatçı ödənişi');
+    arr('purchases','Alış qaiməsi');arr('invoices','Satış qaiməsi');arr('expenses','Xərc');
+    const nf=(d.files||[]).filter(f=>!(o.files||[]).some(g=>g.ids&&f.ids&&g.ids[0]===f.ids[0]));if(nf.length)L.push('Sənəd: '+nf.map(f=>f.name||DOCN[f.docType]||'fayl').join(', '));
+    const y0=o.yol||{},y1=d.yol||{};YOL.forEach(([k,t])=>{if(!y0[k]&&y1[k])L.push(t)});
+    if(o.remindAt!==d.remindAt&&d.remindAt&&o.tst===d.tst)L.push('Zəng edildi, xatırlatma: '+dmy(d.remindAt));
+    if(!L.length&&JSON.stringify({...o,log:0,updatedAt:0})!==JSON.stringify({...d,log:0,updatedAt:0}))L.push('Məlumat dəyişdirildi')}
+  if(L.length){const at=new Date().toISOString(),by=who();d.log=[...(d.log||(o&&o.log)||[]),...L.map(t=>({at,by,t}))].slice(-80)}}
+function logHtml(j){const l=(j.log||[]).slice().reverse();return `<div class="sec"><div class="sh"><h2>Tarixçə</h2><span class="pill">${l.length}</span></div>${l.length?`<div class="list">${l.map(x=>`<div class="it" style="cursor:default"><span class="av" style="background:var(--soft);color:var(--ink)">${esc(ini(x.by))}</span><span class="mid"><b style="white-space:normal">${esc(x.t)}</b><small>${esc(x.by)} · ${dmy(x.at.slice(0,10))} ${x.at.slice(11,16)}</small></span></div>`).join('')}</div>`:'<div class="empty">Bu işdə hələ dəyişiklik qeydə alınmayıb. Bundan sonra kim nə etsə, burada görünəcək.</div>'}</div>`}
+
+/* ---- 2: təklif vəziyyəti ---- */
+function tstCard(j){if(sold(j))return '';const s=j.tst||'',d=j.sentAt?daysSince(j.sentAt):0,ph=j.phone||(j.rek&&j.rek.phone);
+  const B=(k,t,c='')=>`<button class="${s===k?'on':''} ${c}" data-act="tst" data-p="${k}">${t}</button>`;
+  return `<div class="sec" style="margin-top:6px"><div class="card"><div class="big"><span style="color:var(--mut)">Təklifin vəziyyəti</span>${s?`<span class="pill ${TST[s]?TST[s][1]:''}">${TST[s]?TST[s][0]:''}</span>`:'<span class="pill">Göndərilməyib</span>'}</div>
+  ${j.sentAt?`<p class="hint2" style="margin:6px 0 0">Göndərilib: ${dmy(j.sentAt)}${j.sentTo?' · '+esc(j.sentTo):''} · ${d} gün əvvəl${j.remindAt?' · növbəti zəng: '+dmy(j.remindAt):''}</p>`:''}
+  ${s==='redd'?`<p class="warn" style="color:var(--red)">Səbəb: ${esc(j.rejReason||'—')}${j.rejNote?' — '+esc(j.rejNote):''}</p>`:''}
+  <div class="seg" style="margin-top:10px">${B('gonderildi','Göndərildi')}${B('gozlenir','Cavab gözlənilir')}<button data-act="tst" data-p="qebul" style="background:var(--grnbg);color:var(--grn)">✓ Qəbul edildi</button>${B('redd','✕ Rədd edildi')}</div>
+  <div class="btns" style="margin-top:8px"><button class="btn" data-act="sendq">${I('send')}Təklifi göndər</button>${ph?`<a class="btn" href="tel:${esc(String(ph).replace(/[^\d+]/g,''))}" data-act="called">${I('phone')}Zəng et</a>`:`<button class="btn" data-act="called">${I('clock')}3 gün sonra xatırlat</button>`}</div></div></div>`}
+function followList(){const t0=today();return jobs.filter(j=>!sold(j)&&['gonderildi','gozlenir','hazir'].includes(j.tst)&&((j.remindAt&&j.remindAt<=t0)||(!j.remindAt&&j.sentAt&&daysSince(j.sentAt)>=3))).sort((a,b)=>String(a.sentAt).localeCompare(String(b.sentAt)))}
+function rejDlg(){const j=jobs.find(x=>x.id===cur);modal.innerHTML=`<div class="qs"><h3>Təklif rədd edildi</h3><p class="hint2" style="margin:0 0 8px">${esc(j.customer)} · ${esc(j.no)} — səbəb nə oldu?</p><div class="seg">${RREAS.map(r=>`<button data-act="rejr" data-t="${esc(r)}" class="${j.rejReason===r?'on':''}">${r}</button>`).join('')}</div><label class="fl"><span>Qeyd (istəyə görə)</span><input id="rjn" value="${esc(j.rejNote||'')}" placeholder="Məs: X firmasından 10% ucuz aldı"></label><div class="btns" style="margin-top:12px"><button class="btn" data-act="close">Bağla</button></div></div>`;modal.hidden=false}
+function convHtml(){const all=jobs.filter(j=>String(j.date).startsWith(month));if(!all.length)return '';const q=all.filter(sold).length,r=all.filter(j=>!sold(j)&&j.tst==='redd'),w=all.length-q-r.length,pc=Math.round(q/all.length*100);
+  const rs={};r.forEach(j=>rs[j.rejReason||'Səbəb yazılmayıb']=(rs[j.rejReason||'Səbəb yazılmayıb']||0)+1);
+  return `<div class="sec"><div class="sh"><h2>Təkliflərin nəticəsi</h2><b>${pc}%</b></div><div class="card"><div class="row2"><span>Bu ay verilən təklif</span><b>${all.length}</b></div><div class="row2" style="margin-top:6px"><span>Satışa çevrildi</span><b style="color:var(--grn)">${q}</b></div><div class="row2" style="margin-top:6px"><span>Rədd edildi</span><b style="color:var(--red)">${r.length}</b></div><div class="row2" style="margin-top:6px"><span>Cavab gözlənilir</span><b>${w}</b></div><div class="prog" style="margin-top:12px"><i style="width:${pc}%"></i></div>
+  ${r.length?`<p class="hint2" style="margin:8px 0 4px">Rədd səbəbləri:</p>${Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row2"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}`:''}</div></div>`}
+
+/* ---- 3: malın yolu ---- */
+const YOL=[['sifaris','Təchizatçıya sifariş verildi'],['geldi','Mal gəldi'],['tehvil','Müştəriyə təhvil verildi']];
+function yolStage(j){const y=j.yol||{};return y.tehvil?3:y.geldi?2:y.sifaris?1:0}
+function yolCard(j){if(!sold(j))return '';const y=j.yol||{},st=yolStage(j);
+  return `<div class="sec" style="margin-top:6px"><div class="card"><div class="big"><span style="color:var(--mut)">Malın yolu</span><span class="pill ${st===3?'p-ok':'p-debt'}">${st===3?'Təhvil verildi':'Növbəti: '+['sifariş','malın gəlməsi','təhvil'][st]}</span></div><div class="plist" style="margin-top:6px">${YOL.map(([k,t],n)=>`<div class="pr ed" data-act="yol" data-p="${k}"><span class="dot ${y[k]?'c-gr':''}" style="${y[k]?'':'background:var(--soft);color:var(--mut)'}">${y[k]?I('check'):n+1}</span><span class="mid"><b>${t}</b><small>${y[k]?dmy(y[k])+(y[k+'By']?' · '+esc(y[k+'By']):''):'Basın — bu gün qeyd olunsun'}</small></span></div>`).join('')}</div></div></div>`}
+const yolList=()=>jobs.filter(j=>sold(j)&&!isClosed(j)&&yolStage(j)<3);
+
+/* ---- 4: xatırlatmalar ---- */
+function dueSoon(){const t0=today(),t7=addDays(t0,7),o=[];jobs.filter(j=>sold(j)&&!isClosed(j)).forEach(j=>{const c=calc(j);
+  if(c.debt>0.005){if(j.dueDate&&j.dueDate>=t0&&j.dueDate<=t7)o.push({j,s:'in',d:j.dueDate,a:c.debt});else if(!j.dueDate&&daysSince(j.date)>=14)o.push({j,s:'in',d:'',a:c.debt,nod:1})}
+  if(c.supDebt>0.005&&j.supDue&&j.supDue>=t0&&j.supDue<=t7)o.push({j,s:'out',d:j.supDue,a:c.supDebt})});return o.sort((a,b)=>String(a.d||'0').localeCompare(String(b.d||'0')))}
+function todayHtml(){const ds=dueSoon(),fl=followList(),yl=yolList(),nw=inbox.filter(m=>m.status==='yeni');let h=overHtml();
+  const ins=ds.filter(x=>x.s==='in'),outs=ds.filter(x=>x.s==='out');
+  if(nw.length)h+=`<div class="sec"><div class="sh"><h2>Gələn sorğular</h2><button data-go="inbox">Hamısı (${nw.length})</button></div><div class="list">${nw.slice(0,3).map(mRow).join('')}</div></div>`;
+  if(ins.length||outs.length)h+=`<div class="sec"><div class="sh"><h2>Bu həftə ödənişlər</h2></div><div class="tiles" style="margin-bottom:10px">${ins.length?tile('down','c-gr','Alınmalı · '+ins.length+' iş',ins.reduce((s,x)=>s+x.a,0)):''}${outs.length?tile('upr','c-or','Ödənməli · '+outs.length+' iş',outs.reduce((s,x)=>s+x.a,0)):''}</div><div class="list">${ds.slice(0,6).map(x=>`<button class="it" data-open="${esc(x.j.id)}">${av(x.j.customer)}<span class="mid"><b>${esc(x.s==='in'?x.j.customer:Object.keys(calc(x.j).sups).join(', ')||x.j.customer)}</b><small>${x.s==='in'?(x.nod?'Müddət yazılmayıb · '+daysSince(x.j.date)+' gün keçib':'Müştəri ödəməlidir · '+dmy(x.d)):'Biz ödəməliyik · '+dmy(x.d)}</small></span><span class="rt"><b>${money(x.a,0)}</b><span class="pill ${x.s==='in'?'p-debt':'p-red'}">${x.d?(x.d===today()?'bu gün':Math.round((new Date(x.d)-new Date(today()))/864e5)+' gün'):'müddətsiz'}</span></span></button>`).join('')}</div></div>`;
+  if(fl.length)h+=`<div class="sec"><div class="sh"><h2>Zəng edin — cavab gözləyən təkliflər</h2><span class="pill p-debt">${fl.length}</span></div><div class="list">${fl.slice(0,5).map(j=>`<button class="it" data-open="${esc(j.id)}">${av(j.customer)}<span class="mid"><b>${esc(j.customer)}</b><small>${esc(j.no)} · ${daysSince(j.sentAt)} gün əvvəl göndərilib</small></span><span class="rt"><b>${money(calc(j).total,0)}</b><span class="pill p-debt">Zəng</span></span></button>`).join('')}</div></div>`;
+  if(yl.length)h+=`<div class="sec"><div class="sh"><h2>Malın yolu</h2><span class="pill">${yl.length}</span></div><div class="list">${yl.slice(0,5).map(j=>`<button class="it" data-open="${esc(j.id)}">${av(j.customer)}<span class="mid"><b>${esc(j.customer)}</b><small>${esc(j.no)} · ${YOL[yolStage(j)][1]} gözlənilir</small></span><span class="rt"><span class="pill p-debt">${yolStage(j)}/3</span></span></button>`).join('')}</div></div>`;
+  return h+notifCard()}
+function remindCount(){const t0=today();return followList().length+dueSoon().length+inbox.filter(m=>m.status==='yeni').length+jobs.filter(j=>sold(j)&&(calc(j).overIn||calc(j).overOut)).length}
+function notifCard(){if(!('Notification' in window)||Notification.permission!=='default')return '';return `<div class="sec"><div class="card" style="display:flex;gap:10px;align-items:center"><span class="dot c-bl">${I('bell')}</span><span style="flex:1;font-size:14px">Xatırlatmaları telefona bildiriş kimi alın</span><button class="btn pri" style="min-height:40px;padding:0 14px" data-act="notif">Aç</button></div></div>`}
+async function notifyDaily(){try{const n=remindCount();if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}
+  if(!('Notification' in window)||Notification.permission!=='granted'||!n)return;const k='neta-notif-'+today();try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(_){}
+  const ds=dueSoon(),parts=[];const nw=inbox.filter(m=>m.status==='yeni').length;if(nw)parts.push(nw+' yeni sorğu');const ov=jobs.filter(j=>sold(j)&&calc(j).overIn).length;if(ov)parts.push(ov+' gecikən ödəniş');const ins=ds.filter(x=>x.s==='in');if(ins.length)parts.push('bu həftə '+money(ins.reduce((s,x)=>s+x.a,0),0)+' alınmalı');const fl=followList().length;if(fl)parts.push(fl+' təklifə zəng');
+  const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const opt={body:parts.join(' · '),icon:'icon-192.png',badge:'icon-192.png',tag:'neta-gun'};if(reg)reg.showNotification('Neta İş — bu gün',opt);else new Notification('Neta İş — bu gün',opt)}catch(_){}}
+
+/* ---- 1: gələn sorğular + göndərmə ---- */
+const mRow=m=>`<button class="it" data-act="msg" data-x2="${esc(m.id)}">${av(m.fromName||m.from)}<span class="mid"><b>${esc(m.fromName||m.from)}</b><small>${esc(m.subject||'(mövzusuz)')} · ${short(String(m.date).slice(0,10))}</small></span><span class="rt">${m.status==='yeni'?'<span class="pill p-debt">Yeni</span>':m.status==='teklif'?'<span class="pill p-ok">Təklif</span>':'<span class="pill">Keçildi</span>'}${(m.files||[]).length?`<small>${m.files.length} fayl</small>`:''}</span></button>`;
+function vInbox(){const nw=inbox.filter(m=>m.status==='yeni'),old=inbox.filter(m=>m.status!=='yeni');
+  return bar('Gələn sorğular','home')+(mailOk&&!mailOk.gonder&&!inbox.length?`<div class="note">Gmail hələ qoşulmayıb. Qoşulandan sonra netagroup.az@gmail.com-a gələn maillər 10 dəqiqə ərzində burada görünəcək.</div>`:'')+
+  `<div class="sec" style="margin-top:6px"><div class="sh"><h2>Yeni</h2><span class="pill p-debt">${nw.length}</span></div>${nw.length?`<div class="list">${nw.map(mRow).join('')}</div>`:'<div class="empty">Yeni sorğu yoxdur</div>'}</div>
+  ${old.length?`<div class="sec"><div class="sh"><h2>Baxılmış</h2></div><div class="list">${old.slice(0,40).map(mRow).join('')}</div></div>`:''}`}
+function vSorgu(){const m=inbox.find(x=>x.id===cs);if(!m)return vInbox();const j=m.jobId&&jobs.find(x=>x.id===m.jobId);
+  return bar('Sorğu','inbox')+`<div class="sec" style="margin-top:6px"><div class="card"><div style="display:flex;gap:10px;align-items:center">${av(m.fromName||m.from)}<div style="min-width:0"><b style="display:block">${esc(m.fromName||m.from)}</b><small style="color:var(--mut)">${esc(m.from)} · ${dmy(String(m.date).slice(0,10))} ${String(m.date).slice(11,16)}</small></div></div><h3 style="margin:14px 0 6px;font-size:17px">${esc(m.subject||'(mövzusuz)')}</h3><div style="white-space:pre-wrap;font-size:14.5px;max-height:50vh;overflow:auto;-webkit-user-select:text;user-select:text">${esc(m.body||'')}</div></div></div>
+  ${(m.files||[]).length?`<div class="sec"><div class="sh"><h2>Əlavələr</h2></div><div class="list" style="padding:0 14px">${m.files.map(f=>`<div class="it"><span class="av" style="background:var(--blbg);color:var(--bl)">${I('doc')}</span><span class="mid"><b>${esc(f.name)}</b><small>${esc(f.type)}</small></span><a class="open" href="/_blob/${esc(f.id)}" target="_blank" rel="noopener">Aç</a></div>`).join('')}</div></div>`:''}
+  <div class="sec">${j?`<button class="btn pri" style="width:100%" data-open="${esc(j.id)}">${I('doc')}Təklifə bax: ${esc(j.no)}</button>`:`<button class="btn pri" style="width:100%;min-height:54px" data-act="m2q">${I('plus')}Təklifə çevir — məhsullar özü oxunsun</button>`}
+  <div class="btns" style="margin-top:8px">${m.status==='yeni'?`<button class="btn" data-act="mskip">Sorğu deyil — keç</button>`:`<button class="btn" data-act="mback">Yeniyə qaytar</button>`}<a class="btn" href="mailto:${esc(m.from)}?subject=${encodeURIComponent('Re: '+(m.subject||''))}">${I('mail')}Cavab yaz</a></div></div>`}
+async function setMsg(id,patch){const m=inbox.find(x=>x.id===id);if(!m)return;Object.assign(m,patch);const {id:_,...b}=m;try{await db.doc('sorgular/'+id).set(b)}catch(_){toast('Saxlamaq olmadı')}render()}
+async function m2q(){const m=inbox.find(x=>x.id===cs);if(!m)return;draft=newJob();draft._q=1;draft._scan=1;draft.fromMail=m.id;
+  const dom=(m.from.split('@')[1]||'').split('.')[0],gen=/^(gmail|mail|yahoo|outlook|hotmail|icloud|box|yandex|inbox)$/i.test(dom);
+  draft.customer=m.fromName||(gen?'':dom);draft.email=m.from;draft.note='Mail sorğusu: '+(m.subject||'');go('form');
+  const txt=[m.subject,m.body].filter(Boolean).join('\n\n');
+  if(m.files&&m.files.length){try{busy='Mail əlavələri yüklənir…';render();const fl=[];for(const f of m.files.slice(0,4)){const b=await getBlob(f.id);fl.push(new File([b],f.name,{type:f.type||b.type}))}busy=null;await handleFiles(fl);return}catch(_){busy=null}}
+  if(txt.trim().length>20&&sample)readText(txt.slice(0,12000))}
+/* PDF göndərmə: paylaş və ya Gmail */
+async function shareOut(o){const j=jobs.find(x=>x.id===cur);try{const f=new File([o.blob],o.name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:o.name,text:o.title+' — NetaGroup'});if(o.k==='teklif')markSent('Paylaşıldı');return}
+  dlBlob(o.name,o.blob);toast('Paylaşmaq bu cihazda yoxdur — fayl yükləndi')}catch(e){if(e&&e.name!=='AbortError')toast('Paylaşmaq olmadı')}}
+function markSent(to){return quick(d=>{if(!sold(d)&&d.tst!=='redd'){d.tst=d.tst==='gozlenir'?'gozlenir':'gonderildi';d.sentAt=today();d.sentTo=to||d.sentTo||'';d.remindAt=addDays(today(),3)}},true)}
+function mailDlg(o){const j=jobs.find(x=>x.id===cur);if(!o){const f=(j.files||[]).filter(f=>f.docType==='teklif').pop();if(!f){toast('Əvvəl təklif PDF-i hazırlayın');openGen(['teklif']);return}o={k:'teklif',title:'Kommersiya təklifi',name:f.name,id:f.ids[0]}}
+  const sub=`${o.title} ${j.no} — NetaGroup`,txt=`Hörmətli ${j.customer||'müştəri'},\n\nSorğunuza əsasən ${o.title.toLocaleLowerCase('az')} əlavədə təqdim olunur.\nSuallarınız olarsa, məmnuniyyətlə cavablandırarıq.\n\nHörmətlə,\nEmil Seyidov\nNetaGroup · netagroup.az`;
+  window._md=o;modal.innerHTML=`<div class="qs"><h3>Mail ilə göndər</h3><p class="hint2" style="margin:0 0 8px">${esc(o.name)} əlavə olunacaq</p><div class="grp" style="box-shadow:none;background:var(--soft)"><label class="fl"><span>Kimə (e-poçt)</span><input id="mto" type="email" inputmode="email" value="${esc(j.email||'')}" placeholder="musteri@firma.az"></label><label class="fl"><span>Mövzu</span><input id="msu" value="${esc(sub)}"></label><label class="fl"><span>Mətn</span><textarea id="mtx" style="min-height:150px">${esc(txt)}</textarea></label></div><div id="mst"></div>
+  <div class="btns" style="margin-top:12px"><button class="btn" data-act="close">Bağla</button><button class="btn pri" data-act="msend">${I('send')}Göndər</button></div></div>`;modal.hidden=false}
+async function mailSend(){const o=window._md,to=document.getElementById('mto').value.trim(),su=document.getElementById('msu').value,tx=document.getElementById('mtx').value,st=document.getElementById('mst'),b=document.querySelector('[data-act=msend]');
+  if(!/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(to)){toast('E-poçt ünvanını düzgün yazın');return}
+  if(!window.netaMail){location.href=`mailto:${to}?subject=${encodeURIComponent(su)}&body=${encodeURIComponent(tx)}`;return}
+  b.disabled=true;st.innerHTML='<div class="busy"><span class="spin"></span>Göndərilir…</div>';
+  try{let id=o.id;if(!id&&o.url&&o.url.startsWith('/_blob/'))id=o.url.slice(7);await window.netaMail.send({to,subject:su,text:tx,files:id?[{id,name:o.name}]:[]});
+    modal.hidden=true;modal.innerHTML='';toast('Mail göndərildi ✓');await quick(d=>{d.email=to});if(o.k==='teklif')await markSent(to)}
+  catch(e){b.disabled=false;st.innerHTML=`<p class="warn" style="color:var(--red)">${esc(e.code==='no_gmail'?'Gmail hələ qoşulmayıb. Hələlik "Paylaş" ilə göndərin.':e.message||'Göndərilmədi')}</p>`}}
+
+/* ---- 5: mühasib paketi ---- */
+let zipP=null;const loadZip=()=>zipP||(zipP=loadScript(CDN+'jszip/3.10.1/jszip.min.js').catch(e=>{zipP=null;throw e}));
+async function mPak(){const mm=month,inM=d=>String(d||'').startsWith(mm),f2=n=>Math.round(num(n)*100)/100;toast('Mühasib paketi hazırlanır…');
+  try{await loadXlsx();await loadZip();const X=window.XLSX,wb=X.utils.book_new(),add=(n,rows)=>X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(rows),n);
+    const mj=monthJobs(mm),s=total(mj),gs=gxSum(mm);
+    add('Xülasə',[[`NetaGroup — ${mName(mm)} mühasib paketi`],[],['Satış (ƏDV-siz)',f2(s.sale)],['Satışda ƏDV',f2(s.saleVat)],['Alış (ƏDV-siz)',f2(s.buy)],['Alışda ƏDV (əvəzləşir)',f2(s.buyVat)],['Ödəniləcək ƏDV',f2(s.vatPay)],['Mənfəət vergisi (təxmini)',f2(s.ptax)],['Təklif üzrə xərclər',f2(s.exp)],['Ümumi xərclər',f2(gs)],['Xalis qazanc',f2(s.net-gs)],[],['Hazırlanıb',new Date().toLocaleString('az-AZ')]]);
+    add('Satışlar',[['Təklif №','Tarix','Müştəri','VÖEN','Satış ƏDV-siz','ƏDV','Cəmi','Ödənilib','Qalıq borc','Müqavilə №','Faktura №'],...mj.map(j=>{const c=calc(j);return [j.no,dmy(j.date),j.customer,j.voen||'',f2(c.sale),f2(c.saleVat),f2(c.total),f2(c.paid),f2(c.debt),j.conNo||'',j.invNo||'']})]);
+    const inv=[],pur=[],pin=[],pout=[];jobs.forEach(j=>{(j.invoices||[]).filter(q=>inM(q.date)).forEach(q=>inv.push([dmy(q.date),q.no||'',q.kind==='avans'?'Avans':'Yekun',j.customer,j.voen||'',j.no,f2(q.amount)]));
+      (j.purchases||[]).filter(p=>inM(p.date)).forEach(p=>pur.push([dmy(p.date),p.no||'',p.supplier||'',f2(p.net),f2(p.vat),f2(num(p.net)+num(p.vat)),j.no,j.customer,(p.items||[]).map(i=>i.name+' ×'+i.qty).join('; ')]));
+      (j.payIn||[]).filter(p=>inM(p.date)).forEach(p=>pin.push([dmy(p.date),j.customer,j.no,PT[p.type]||'',p.method||'',f2(p.amount)]));
+      (j.payOut||[]).filter(p=>inM(p.date)).forEach(p=>pout.push([dmy(p.date),p.supplier||'',j.no,PT[p.type]||'',p.method||'',f2(p.amount)]))});
+    add('Satış qaimələri',[['Tarix','Qaimə №','Növ','Alıcı','VÖEN','Təklif №','Məbləğ (ƏDV ilə)'],...inv]);
+    add('Alış qaimələri',[['Tarix','Qaimə №','Təchizatçı','ƏDV-siz','ƏDV','Cəmi','Təklif №','Müştəri','Mallar'],...pur]);
+    add('Daxilolmalar',[['Tarix','Müştəri','Təklif №','Növ','Üsul','Məbləğ'],...pin]);add('Ödənişlər',[['Tarix','Təchizatçı','Təklif №','Növ','Üsul','Məbləğ'],...pout]);
+    add('Ümumi xərclər',[['Tarix','Növ','Qeyd','Məbləğ'],...gxMonth(mm).map(e=>[dmy(e.date),e.cat,e.note||'',f2(e.amount)])]);
+    const zip=new window.JSZip(),nm=`NetaGroup-${mm}`;zip.file(nm+'-hesabat.xlsx',X.write(wb,{bookType:'xlsx',type:'array'}));
+    const fl=[];const clean=n=>String(n||'fayl').replace(/[\\/:*?"<>|]+/g,'').slice(0,90);
+    jobs.forEach(j=>{(j.files||[]).filter(f=>inM(f.date||f.addedAt)&&['muqavile','protokol','akt','faktura'].includes(f.docType)).forEach(f=>f.ids.forEach((id,k)=>fl.push(['Satış sənədləri/'+clean(f.name)+(k?'-'+k:''),id])));
+      (j.purchases||[]).filter(p=>inM(p.date)&&p.file).forEach(p=>fl.push(['Alış qaimələri/'+clean(p.supplier+' '+(p.no||'')+' '+p.date),p.file]));
+      [...(j.payIn||[]),...(j.payOut||[])].filter(p=>inM(p.date)&&p.file).forEach(p=>fl.push(['Ödəniş sənədləri/'+clean((p.supplier||j.customer)+' '+p.date+' '+num(p.amount)),p.file]))});
+    gxMonth(mm).filter(e=>e.file).forEach(e=>fl.push(['Xərc çekləri/'+clean(e.cat+' '+e.date+' '+num(e.amount)),e.file]));
+    let ok=0;for(const [n,id] of fl){try{const b=await getBlob(id),ext=(id.split('.').pop()||'pdf').slice(0,4);zip.file(n.endsWith('.'+ext)?n:n+'.'+ext,b);ok++}catch(_){}}
+    const blob=await zip.generateAsync({type:'blob'}),file=nm+'-muhasib.zip';
+    if(navigator.canShare&&navigator.canShare({files:[new File([blob],file,{type:'application/zip'})]})){try{await navigator.share({files:[new File([blob],file,{type:'application/zip'})],title:file});return}catch(e){if(e&&e.name==='AbortError')return}}
+    await dlBlob(file,blob);toast(`Paket hazırdır: Excel + ${ok} sənəd`)}catch(e){toast('Paket alınmadı: '+(e.message||'xəta'))}}
+
+/* ---- 7: qiymət yaddaşı (alış e-qaimələrindən) ---- */
+const toks=s=>lc(s).split(/[^a-z0-9əöüğışç.\/-]+/i).filter(t=>t.length>=2);
+let bmC=null,bmK='';
+function bmAll(){const k=jobs.length+':'+jobs.reduce((s,j)=>s+(j.purchases||[]).length,0)+':'+(jobs[0]&&jobs[0].updatedAt);if(bmC&&bmK===k)return bmC;const out=[];
+  jobs.forEach(j=>{const its=(j.items||[]).filter(i=>i.name);(j.purchases||[]).forEach(p=>(p.items||[]).forEach((l,n)=>{if(!num(l.price))return;
+    let best=null,bs=0;its.forEach(i=>{const tt=toks(i.name),sc=tt.filter(t=>lc(l.name).includes(t)).length/(tt.length||1);if(sc>bs){bs=sc;best=i}});
+    if(!best&&its.length===(p.items||[]).length)best=its[n];out.push({brand:best?best.brand:'',name:best?best.name:'',off:l.name,price:num(l.price),qty:num(l.qty),sup:p.supplier||'',date:p.date||j.date,j})}))});
+  out.sort((a,b)=>String(b.date).localeCompare(String(a.date)));bmC=out;bmK=k;return out}
+function bmFind(brand,name){if(!name)return [];const key=lc(brand+' '+name),tt=toks(name);return bmAll().filter(r=>(r.name&&lc(r.brand+' '+r.name)===key)||(r.name&&lc(r.name)===lc(name))||(tt.length&&tt.every(t=>lc(r.off).includes(t))))}
+function bmHint(i){const r=bmFind(i.brand,i.name);if(!r.length)return '';const l=r[0],mn=r.reduce((a,b)=>b.price<a.price?b:a,r[0]);
+  return `<div class="hint2" style="margin:6px 2px 0;font-size:12.5px">${I('hist','i')} Son alış: <b>${money(l.price)}</b> · ${esc(l.sup)} · ${dmy(l.date)}${r.length>1&&mn!==l?` · ən ucuz: <b>${money(mn.price)}</b> ${esc(mn.sup)}`:''}${num(i.sell)&&l.price?` · marja <b style="color:${num(i.sell)>l.price?'var(--grn)':'var(--red)'}">${Math.round((num(i.sell)/l.price-1)*100)}%</b>`:''}</div>`}
+function bmApply(p){const r=bmFind(p.brand,p.name);if(r.length){p.lastBuy=r[0].price;p.lastSup=r[0].sup}return p}
+function bmList(){const q=SQ.pq,a=bmAll().filter(r=>hit([r.brand,r.name,r.off,r.sup],q)).slice(0,60);
+  return `<div class="sh" style="margin-top:18px"><h2>Alış qiymətləri (e-qaimələrdən)</h2><span class="pill">${a.length}</span></div>${a.length?`<div class="list">${a.map(r=>`<button class="it" data-open="${esc(r.j.id)}"><span class="av" style="background:var(--orgbg);color:var(--org)">${I('truck')}</span><span class="mid"><b>${esc(r.name?(r.brand?r.brand+' ':'')+r.name:r.off)}</b><small>${esc(r.sup)} · ${dmy(r.date)}${r.name&&r.off?' · '+esc(r.off):''}</small></span><span class="rt"><b>${money(r.price)}</b><small>${r.qty} əd</small></span></button>`).join('')}</div>`:'<div class="empty">Alış qaimələri skan edildikcə qiymətlər burada toplanacaq.</div>'}`}
+
+/* ---- düymələr ---- */
+const PLUS={
+  tst:async t=>{const s=t.dataset.p;if(s==='redd'){await quick(d=>{d.tst='redd';d.rejReason=d.rejReason||''},true);rejDlg();return}
+    if(s==='qebul'){await quick(d=>{d.status='tesdiq';d.tst='qebul';d.acceptedAt=today()},true);toast('Təklif qəbul edildi — satışa keçdi');return}
+    await quick(d=>{d.tst=s;if(s==='gonderildi'&&!d.sentAt)d.sentAt=today();if(!d.remindAt)d.remindAt=addDays(d.sentAt||today(),3)},true)},
+  rejr:async t=>{const n=(document.getElementById('rjn')||{}).value||'';modal.hidden=true;modal.innerHTML='';await quick(d=>{d.tst='redd';d.rejReason=t.dataset.t;d.rejNote=n},true);toast('Qeyd olundu')},
+  called:async t=>{await quick(d=>{d.remindAt=addDays(today(),3);if(d.tst==='gonderildi'||!d.tst)d.tst='gozlenir'},true);if(t.tagName!=='A')toast('3 gün sonra yenə xatırladılacaq')},
+  sendq:()=>mailDlg(),
+  yol:async t=>{const k=t.dataset.p;await quick(d=>{d.yol=d.yol||{};if(d.yol[k]){delete d.yol[k];delete d.yol[k+'By']}else{d.yol[k]=today();d.yol[k+'By']=who();if(k==='tehvil'&&d.status==='tesdiq')d.status='tehvil'}})},
+  notif:async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){try{localStorage.removeItem('neta-notif-'+today())}catch(_){}notifyDaily();toast('Bildirişlər açıldı ✓')}}catch(_){toast('Bu cihaz bildirişi dəstəkləmir')}render()},
+  msg:t=>{cs=t.dataset.x2;go('sorgu')},
+  m2q:()=>m2q(),
+  mskip:()=>setMsg(cs,{status:'kecildi'}),
+  mback:()=>setMsg(cs,{status:'yeni'}),
+  gshare:(t,x)=>{const o=gp&&gp.out[x];if(o)shareOut(o)},
+  gmail:(t,x)=>{const o=gp&&gp.out[x];if(o)mailDlg({...o,id:o.url&&o.url.startsWith('/_blob/')?o.url.slice(7):''})},
+  msend:()=>mailSend(),
+  mpak:()=>mPak()
+};
 
 function startLocal(){if(mode!=='loading')return;mode='local';jobs=[];demo=false;render()}
 (async()=>{
@@ -1275,11 +1445,13 @@ function startLocal(){if(mode!=='loading')return;mode='local';jobs=[];demo=false
   if(!db){clearTimeout(to);startLocal();return}
   db.collection('musteriler').onSnapshot(s=>{customers=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});
   db.collection('techizatcilar').onSnapshot(s=>{suppliers=s.docs.map(d=>({...d.data(),id:d.id}));if(['sups','sup','more'].includes(view))render()},()=>{});
+  db.collection('sorgular').onSnapshot(s=>{inbox=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(mode!=='loading'&&view!=='form')render();notifyDaily()},()=>{});
+  if(window.netaMail)window.netaMail.status().then(r=>{mailOk=r});
   db.collection('xercler').onSnapshot(s=>{genExp=s.docs.map(d=>({...d.data(),id:d.id}));if(mode!=='loading'&&view!=='form')render()},()=>{});
   db.collection('isler').onSnapshot(s=>{clearTimeout(to);const arr=s.docs.map(d=>({...d.data(),id:d.id}));
     jobs=sortJ(arr);demo=false;
     if(!window._acDone){window._acDone=1;setTimeout(()=>jobs.forEach(j=>{const d=clone(j);if(autoClose(d))persist(d).catch(()=>{})}),300)}
-    mode='db';if(view!=='form')render()},()=>{clearTimeout(to);if(mode==='loading')startLocal();else toast('Bazaya qoşulma kəsildi')});
+    mode='db';if(view!=='form')render();setTimeout(notifyDaily,1500)},()=>{clearTimeout(to);if(mode==='loading')startLocal();else toast('Bazaya qoşulma kəsildi')});
   db.doc('ayar/esas').onSnapshot(s=>{if(s.exists){settings={...settings,...s.data()};if(view!=='form'&&mode!=='loading')render()}},()=>{});
 })();
 render();
