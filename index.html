@@ -262,6 +262,7 @@ var p=function(e){e.preventDefault()};
 document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 var last=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-last<300&&!(e.target.closest&&e.target.closest('input,textarea,select')))e.preventDefault();last=n},{passive:false});
 })();</script>
+<script>window.NETA_V="20261215004938"</script>
 <script src="supabase.js"></script>
 <script src="cloud.js"></script>
 <script>
@@ -350,7 +351,7 @@ function note(){
   if(mode==='local')return '<div class="note">Serverə qoşulmaq olmadı — interneti yoxlayıb proqramı yenidən açın.</div>';
   if(demo)return '<div class="note">Bunlar nümunə işlərdir. İlk real işinizi saxlayanda silinəcəklər.</div>';return '';
 }
-const row=j=>{const c=calc(j);return `<button class="it" data-open="${esc(j.id)}">${av(j.customer)}<span class="mid"><b>${esc(j.customer||'Müştəri yazılmayıb')}</b><small>${esc(j.no)} · ${short(j.date)}</small></span><span class="rt"><b>${money(c.total,0)}</b>${pill(j,c)}</span></button>`};
+const row=j=>{const c=calc(j);return `<button class="it" data-open="${esc(j.id)}">${av(j.customer)}<span class="mid"><b>${esc(j.customer||'Müştəri yazılmayıb')}</b><small>${esc(j.no)} · ${short(j.date)}${j.createdBy?' · '+esc(String(j.createdBy).split(/\s+/)[0]):''}</small></span><span class="rt"><b>${money(c.total,0)}</b>${pill(j,c)}</span></button>`};
 const rows=(a,e='Hələ iş yoxdur')=>a.length?`<div class="list">${a.map(row).join('')}</div>`:`<div class="empty">${e}</div>`;
 const tile=(ic,c,l,v)=>`<div class="tile"><div class="ic ${c}">${I(ic==='qaime'?'doc':ic)}</div><span>${l}</span><b>${money(v,0)}</b></div>`;
 
@@ -362,7 +363,7 @@ function overHtml(){
 function vHome(){
   const s=total(monthJobs(month)),h=new Date().getHours(),hi=h<12?'Sabahınız xeyir':h<18?'Günortanız xeyir':'Axşamınız xeyir',pend=jobs.filter(j=>j.status==='teklif'&&j.tst!=='redd').length;
   const A=(act,ic,col,t,sub,extra='')=>`<button class="act" ${act}><span class="aic" style="background:${col}">${I(ic)}</span><b>${t}</b><small>${sub}</small>${extra}</button>`;
-  return `<div class="hd" style="padding-bottom:22px"><div class="top">${LOGO(44,"rgba(255,255,255,.16)")}<div><div class="nm" style="font-size:19px">Neta İş Mərkəzi</div><div class="hi">${hi}, Emil bəy</div></div><span class="md" onclick="window.netaMenu&&netaMenu()" style="cursor:pointer">${mode==='db'&&!demo?'Hesab ✓':demo?'Nümunə':''}</span></div>
+  return `<div class="hd" style="padding-bottom:22px"><div class="top">${LOGO(44,"rgba(255,255,255,.16)")}<div><div class="nm" style="font-size:19px">Neta İş Mərkəzi</div><div class="hi">${hi}, ${esc(uFirst())}</div></div><span class="md" onclick="window.netaMenu&&netaMenu()" style="cursor:pointer">${mode==='db'&&!demo?'Hesab ✓':demo?'Nümunə':''}</span></div>
   <div class="hsum"><div><small>Qazanc · ${AY[+month.slice(5,7)-1]}</small><b>${money(s.net-gxSum(month),0)}</b></div><div><small>Alacaq</small><b>${money(debtAll(),0)}</b></div><div><small>Borcumuz</small><b>${money(supDebtAll(),0)}</b></div></div></div>
   ${note()}${backupNote()}${todayHtml()}
   <div class="sec"><div class="sh"><h2>Nə etmək istəyirsiniz?</h2></div><div class="acts2">
@@ -415,7 +416,7 @@ function match(j){
   if(fil==='teklif'&&j.tst==='redd')return false;
   if(fil==='open'&&(isClosed(j)||j.status==='teklif'))return false;
   if(fil==='done'&&!isClosed(j))return false;
-  const q=SQ.q;if(!q)return true;const h=[j.customer,j.no,j.note,j.voen,...(j.items||[]).map(i=>i.brand+' '+i.name)].join(' ').toLocaleLowerCase('az');
+  const q=SQ.q;if(!q)return true;const h=[j.customer,j.no,j.note,j.voen,j.createdBy,...(j.items||[]).map(i=>i.brand+' '+i.name)].join(' ').toLocaleLowerCase('az');
   return q.toLocaleLowerCase('az').split(/\s+/).every(w=>h.includes(w));
 }
 function vList(){
@@ -429,7 +430,7 @@ function split(c){
   const parts=[['Alış',c.buy,'#7b5cff'],['Xərclər',c.exp,'#ff7a1a'],['Vergi',c.ptax,'#e0453a'],['Xalis qazanc',Math.max(0,c.net),'#10a05c']],sum=parts.reduce((a,p)=>a+p[1],0)||1;
   return `<div class="split">${parts.map(p=>`<i style="width:${(p[1]/sum*100).toFixed(2)}%;background:${p[2]}"></i>`).join('')}</div><div class="leg">${parts.map(p=>`<div><i style="background:${p[2]}"></i><span>${p[0]}<b>${money(p[1])}</b></span></div>`).join('')}</div>`;
 }
-const payRow=(p,side,k)=>`<div class="pr${k>=0?' ed':''}" ${k>=0?`data-act="qedit" data-p="${side}" data-x="${k}"`:''}><span class="dot ${side==='in'?'c-gr':'c-or'}">${I(side==='in'?'down':'upr')}</span><span class="mid"><b>${PT[p.type]||'Ödəniş'}${side==='out'&&p.supplier?' · '+esc(p.supplier):''}</b><small>${dmy(p.date)} · ${esc(p.method||'')}${p.note?' · '+esc(p.note):''}</small></span>${p.file?`<a class="open" href="/_blob/${esc(p.file)}" target="_blank" rel="noopener">Sənəd</a>`:''}<b class="${side==='in'?'up':''}" style="white-space:nowrap">${side==='in'?'+':'−'}${money(num(p.amount))}</b>${k>=0?`<span class="chev">${I('next')}</span>`:''}</div>`;
+const payRow=(p,side,k)=>`<div class="pr${k>=0?' ed':''}" ${k>=0?`data-act="qedit" data-p="${side}" data-x="${k}"`:''}><span class="dot ${side==='in'?'c-gr':'c-or'}">${I(side==='in'?'down':'upr')}</span><span class="mid"><b>${PT[p.type]||'Ödəniş'}${side==='out'&&p.supplier?' · '+esc(p.supplier):''}</b><small>${dmy(p.date)} · ${esc(p.method||'')}${p.note?' · '+esc(p.note):''}${byS(p)}</small></span>${p.file?`<a class="open" href="/_blob/${esc(p.file)}" target="_blank" rel="noopener">Sənəd</a>`:''}<b class="${side==='in'?'up':''}" style="white-space:nowrap">${side==='in'?'+':'−'}${money(num(p.amount))}</b>${k>=0?`<span class="chev">${I('next')}</span>`:''}</div>`;
 function dueLine(d,over,lbl){if(!d)return '';return `<div class="row2" style="margin-top:6px"><span>${lbl}</span><b style="color:${over?'var(--red)':'var(--ink)'}">${dmy(d)}${over?' · vaxtı keçib':''}</b></div>`}
 function moneyHtml(j,c,pr){
   const ins=(j.payIn&&j.payIn.length?j.payIn:(num(j.paid)?[{date:j.date,amount:j.paid,type:'tam',method:''}]:[])).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
@@ -441,9 +442,9 @@ function moneyHtml(j,c,pr){
   ${ins.length?`<div class="plist">${ins.map(p=>payRow(p,'in',(j.payIn||[]).indexOf(p))).join('')}</div>`:'<p class="hint2" style="margin:10px 0 0">Hələ ödəniş yazılmayıb.</p>'}</div></div>
   <div class="sec"><div class="sh"><h2>Qaimələr</h2><button data-act="qpay" data-p="inv">+ Qaimə</button></div><div class="card">
   <div class="row2"><span>Qaimə kəsilib</span><b>${money(c.inv)}</b></div><div class="row2" style="margin-top:6px"><span>Kəsilməyib</span><b style="color:${c.uninv>0.005?'var(--org)':'var(--grn)'}">${money(c.uninv)}</b></div>
-  ${(j.invoices||[]).length?`<div class="plist">${j.invoices.map((q,k)=>`<div class="pr ed" data-act="qedit" data-p="inv" data-x="${k}"><span class="dot c-bl">${I('doc')}</span><span class="mid"><b>${q.kind==='avans'?'Avans qaimə':'Yekun qaimə'}${q.no?' № '+esc(q.no):''}</b><small>${dmy(q.date)}</small></span><b style="white-space:nowrap">${money(num(q.amount))}</b><span class="chev">${I('next')}</span></div>`).join('')}</div>`:''}</div></div>
+  ${(j.invoices||[]).length?`<div class="plist">${j.invoices.map((q,k)=>`<div class="pr ed" data-act="qedit" data-p="inv" data-x="${k}"><span class="dot c-bl">${I('doc')}</span><span class="mid"><b>${q.kind==='avans'?'Avans qaimə':'Yekun qaimə'}${q.no?' № '+esc(q.no):''}</b><small>${dmy(q.date)}${byS(q)}</small></span><b style="white-space:nowrap">${money(num(q.amount))}</b><span class="chev">${I('next')}</span></div>`).join('')}</div>`:''}</div></div>
   <div class="sec"><div class="sh"><h2>Alış qaimələri (təchizatçıdan)</h2><button data-act="qpay" data-p="buy">+ Alış qaiməsi</button></div><div class="card">
-  ${(j.purchases||[]).length?`<div class="row2"><span>Cəmi alış (ƏDV ilə)</span><b>${money(c.supTotal)}</b></div><div class="row2" style="margin-top:6px"><span>Alışda ƏDV</span><b>${money(c.buyVat)}</b></div><div class="plist">${j.purchases.map((p,k)=>`<div class="pr ed" data-act="qedit" data-p="buy" data-x="${k}"><span class="dot c-pu">${I('truck')}</span><span class="mid"><b>${esc(p.supplier||'Təchizatçı')}${p.no?' · № '+esc(p.no):''}</b><small>${dmy(p.date)} · ƏDV-siz ${money(num(p.net))} + ƏDV ${money(num(p.vat))}</small></span>${p.file?`<a class="open" href="/_blob/${esc(p.file)}" target="_blank" rel="noopener">Aç</a>`:''}<b style="white-space:nowrap">${money(num(p.net)+num(p.vat))}</b><span class="chev">${I('next')}</span></div>`).join('')}</div>`:`<p class="hint2" style="margin:0">Təklif təsdiqlənib malı alanda təchizatçının e-qaiməsini buraya əlavə edin (skan və ya əl ilə). Qazanc və təchizatçıya borc bundan hesablanır.</p>`}</div></div>
+  ${(j.purchases||[]).length?`<div class="row2"><span>Cəmi alış (ƏDV ilə)</span><b>${money(c.supTotal)}</b></div><div class="row2" style="margin-top:6px"><span>Alışda ƏDV</span><b>${money(c.buyVat)}</b></div><div class="plist">${j.purchases.map((p,k)=>`<div class="pr ed" data-act="qedit" data-p="buy" data-x="${k}"><span class="dot c-pu">${I('truck')}</span><span class="mid"><b>${esc(p.supplier||'Təchizatçı')}${p.no?' · № '+esc(p.no):''}</b><small>${dmy(p.date)} · ƏDV-siz ${money(num(p.net))} + ƏDV ${money(num(p.vat))}${byS(p)}</small></span>${p.file?`<a class="open" href="/_blob/${esc(p.file)}" target="_blank" rel="noopener">Aç</a>`:''}<b style="white-space:nowrap">${money(num(p.net)+num(p.vat))}</b><span class="chev">${I('next')}</span></div>`).join('')}</div>`:`<p class="hint2" style="margin:0">Təklif təsdiqlənib malı alanda təchizatçının e-qaiməsini buraya əlavə edin (skan və ya əl ilə). Qazanc və təchizatçıya borc bundan hesablanır.</p>`}</div></div>
   <div class="sec"><div class="sh"><h2>Təchizatçılara ödənişlər</h2><button data-act="qpay" data-p="out">+ Ödəniş</button></div><div class="card">
   ${sp.length?sp.map(([n,x])=>`<div class="row2" style="padding:6px 0"><button class="lnk" data-sup="${esc(n)}"><b>${esc(n)}</b><br><small>alış ${money(x.tot)} · ödənilib ${money(x.paid)}</small></button><b style="color:${x.debt>0.005?'var(--org)':'var(--grn)'}">${x.debt>0.005?'Borcumuz '+money(x.debt):'Ödənilib'}</b></div>`).join(''):'<p class="hint2" style="margin:0">Məhsullarda təchizatçı yazılmayıb.</p>'}
   ${dueLine(j.supDue,c.overOut,'Bizim ödəmə müddətimiz')}
@@ -453,10 +454,10 @@ function vDetail(){
   const j=jobs.find(x=>x.id===cur);if(!j){view='list';return vList()}
   const c=calc(j),si=SK.indexOf(j.status),vt=num(settings.vat);
   const items=(j.items||[]).map(i=>`<div class="it" style="cursor:default">${av(i.brand)}<span class="mid"><b>${esc(i.brand)} ${esc(i.name)}</b><small>${esc(i.qty)} ${esc(i.unit||'ədəd')} × ${money(num(i.sell))}</small></span><span class="rt"><b>${money(num(i.qty)*num(i.sell))}</b></span></div>`).join('');
-  const ex=(j.expenses||[]).map((e,k)=>`<div class="it" data-act="qedit" data-p="exp" data-x="${k}" style="cursor:pointer"><span class="av" style="background:var(--orgbg);color:var(--org)">${I(EIC[e.type]||'wallet')}</span><span class="mid"><b>${esc(e.type)}</b><small>${esc(e.note||'—')}</small></span><span class="rt"><b>${money(num(e.amount))}</b></span></div>`).join('');
+  const ex=(j.expenses||[]).map((e,k)=>`<div class="it" data-act="qedit" data-p="exp" data-x="${k}" style="cursor:pointer"><span class="av" style="background:var(--orgbg);color:var(--org)">${I(EIC[e.type]||'wallet')}</span><span class="mid"><b>${esc(e.type)}</b><small>${esc(e.note||'—')}${byS(e)}</small></span><span class="rt"><b>${money(num(e.amount))}</b></span></div>`).join('');
   const pr=c.total>0?Math.min(100,c.paid/c.total*100):0;
   return `<div class="dh"><div class="row"><button class="rb" data-go="list" aria-label="Geri">${I('back')}</button><span style="flex:1;text-align:center;font-weight:600">${esc(j.no)}</span><button class="rb" data-act="edit" aria-label="Düzəliş">${I('edit')}</button></div>
-  <div class="who">${av(j.customer)}<div><h1>${j.customer?`<button class="lnk" style="color:#fff;font:inherit" data-cust="${esc(j.customer)}">${esc(j.customer)}</button>`:'Müştəri yazılmayıb'}</h1><small>${dmy(j.date)}${j.voen?' · VÖEN '+esc(j.voen):''}</small></div></div>
+  <div class="who">${av(j.customer)}<div><h1>${j.customer?`<button class="lnk" style="color:#fff;font:inherit" data-cust="${esc(j.customer)}">${esc(j.customer)}</button>`:'Müştəri yazılmayıb'}</h1><small>${dmy(j.date)}${j.voen?' · VÖEN '+esc(j.voen):''}${j.createdBy?' · təklifi verdi: '+esc(j.createdBy):''}</small></div></div>
   <div class="amt">${money(c.total)}<small>Müştəri ödəyəcək (ƏDV ${vt}% daxil)</small></div>
   <div class="steps"><span class="fill" style="width:${si/3*75}%"></span>${SK.map((k,n)=>`<button class="${n<=si?'on':''}" data-act="setst" data-s="${k}"><i>${n<si?'✓':n+1}</i>${ST[k]}</button>`).join('')}</div></div>
   <div class="acts" style="margin-top:0"><button data-act="gen"><span class="ic">${I('doc')}</span>Sənəd hazırla</button><button data-act="qpay" data-p="in"><span class="ic">${I('coin')}</span>Ödəniş yaz</button><button data-act="qexp"><span class="ic">${I('car')}</span>Xərc yaz</button></div>
@@ -481,7 +482,7 @@ function nextNo(){const y=today().slice(0,4);let mx=num(settings.lastQuote)||229
 function liveHtml(c){return `<div><span>Cəmi (ƏDV-siz)</span><b>${money(c.sale,0)}</b></div><div><span>ƏDV 18%</span><b>${money(c.saleVat,0)}</b></div><div><span>Yekun</span><b>${money(c.total,0)}</b></div>`}
 const SHN={teklif:'Təklif',muqavile:'Müqavilə',protokol:'Protokol',akt:'Akt',faktura:'Faktura',diger:'Sənəd'};
 const fLabel=f=>{const p=(f.parts||[]).filter((x,i,a)=>a.findIndex(y=>y.type===x.type)===i);return p.length>1?p.map(x=>SHN[x.type]).join(' + '):(DOCN[f.docType]||'Sənəd')+(f.number?' № '+f.number:'')};
-const fileRow=(f,k)=>`<div class="it">${f.kind==='img'?`<img class="th" src="/_blob/${esc(f.ids[0])}" alt="">`:`<span class="av" style="background:var(--blbg);color:var(--bl)">${I('doc')}</span>`}<span class="mid"><b>${esc(fLabel(f))}</b><small>${esc(f.name)}${f.ids.length>1?' · '+f.ids.length+' səhifə':''}${f.date?' · '+dmy(f.date):''}</small></span><a class="open" href="/_blob/${esc(f.ids[0])}" target="_blank" rel="noopener">Aç</a>${k>=0?`<button type="button" class="xb" data-act="rmf" data-x="${k}" aria-label="Faylı çıxar">${I('x')}</button>`:''}</div>`;
+const fileRow=(f,k)=>`<div class="it">${f.kind==='img'?`<img class="th" src="/_blob/${esc(f.ids[0])}" alt="">`:`<span class="av" style="background:var(--blbg);color:var(--bl)">${I('doc')}</span>`}<span class="mid"><b>${esc(fLabel(f))}</b><small>${esc(f.name)}${f.ids.length>1?' · '+f.ids.length+' səhifə':''}${f.date?' · '+dmy(f.date):''}${byS(f)}</small></span><a class="open" href="/_blob/${esc(f.ids[0])}" target="_blank" rel="noopener">Aç</a>${k>=0?`<button type="button" class="xb" data-act="rmf" data-x="${k}" aria-label="Faylı çıxar">${I('x')}</button>`:''}</div>`;
 function revHtml(){
   const r=review,c=r.company||{},vok=/^\d{10}$/.test(c.voen||''),row=(l,v)=>v?`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`:'';
   const its=(r.items||[]).slice(0,6).map(i=>`<div><span>${esc([i.brand,i.name].filter(Boolean).join(' '))} — ${esc(i.qty)} ${esc(i.unit||'ədəd')}</span><b>${money(num(i.price))}</b></div>`).join('');
@@ -565,7 +566,7 @@ function vReport(){
   <div class="sec"><div class="sh"><h2>Bu ayın işləri</h2><span class="pill">${mj.length}</span></div>${rows(mj,'Bu ay satış olmayıb')}
   ${mj.some(j=>!calc(j).hasBuy)?`<p class="warn" style="margin:10px 4px 0">${mj.filter(j=>!calc(j).hasBuy).length} işdə alış qaiməsi yazılmayıb — qazanc onlarda artıq görünür.</p>`:''}
   ${pend.length?`<p style="color:var(--mut);font-size:13px;margin:10px 4px 0">Bu ay verilmiş ${pend.length} təklif hələ təsdiqlənmədiyi üçün hesabata daxil deyil.</p>`:''}</div>
-  ${convHtml()}<div class="sec"><button class="btn pri" style="width:100%;min-height:54px;margin-bottom:10px" data-act="mpak">${I('zip')}Mühasib paketi — Excel + bütün sənədlər</button><div class="btns">${downloads?`<button class="btn" data-act="csv">${I('dl')}Excel-ə yüklə</button>`:''}<button class="btn" data-act="copy">${I('copy')}Mühasibə kopyala</button></div>
+  ${convHtml()}${whoHtml()}<div class="sec"><button class="btn pri" style="width:100%;min-height:54px;margin-bottom:10px" data-act="mpak">${I('zip')}Mühasib paketi — Excel + bütün sənədlər</button><div class="btns">${downloads?`<button class="btn" data-act="csv">${I('dl')}Excel-ə yüklə</button>`:''}<button class="btn" data-act="copy">${I('copy')}Mühasibə kopyala</button></div>
   <details class="set"><summary>Vergi faizləri</summary><div class="grp"><div class="two"><label class="fl"><span>ƏDV %</span><input id="sv" inputmode="decimal" value="${esc(settings.vat)}"></label><label class="fl"><span>Mənfəət vergisi %</span><input id="stx" inputmode="decimal" value="${esc(settings.tax)}"></label></div></div><button class="btn" style="width:100%" data-act="saveSet">Saxla</button></details></div>`;
 }
 const lc=x=>String(x||'').trim().toLocaleLowerCase('az');
@@ -1068,7 +1069,7 @@ async function saveSup(d){
   for(const n of ns){if(suppliers.some(x=>lc(x.name)===lc(n)))continue;const rec={name:n,voen:'',phone:'',rek:{},note:'',updatedAt:new Date().toISOString()};
     if(mode==='db'){try{await db.collection('techizatcilar').doc(keyOf(n,'')).set(rec)}catch(_){}}else suppliers.push(rec)}
 }
-async function persist(d){addLog(d);
+async function persist(d){stampBy(d);addLog(d);
   if(mode==='db'){const{id,...body}=d;await db.doc('isler/'+d.id).set(body);if(!jobs.some(x=>x.id===d.id)){jobs=sortJ([...(demo?[]:jobs),d]);demo=false}else jobs=sortJ(jobs.map(x=>x.id===d.id?d:x))}
   else jobs=sortJ([...jobs.filter(x=>x.id!==d.id),d]);
 }
@@ -1201,13 +1202,13 @@ function drawGx(){const e=gx.e,ed=!!e.id;modal.innerHTML=`<div class="qs"><h3>${
 function readGx(){const v=id=>{const n=document.getElementById(id);return n?n.value:undefined},e=gx.e;e.amount=v('gxa')??e.amount;e.date=v('gxd')||e.date;e.note=v('gxn')??e.note}
 async function gxFile(f){if(!f||!assets)return;readGx();gx.busy='Çek saxlanır…';drawGx();try{const b=/^image\//.test(f.type||'')?await shrink(f):f;gx.e.file=(await assets.upload(b)).id}catch(_){toast('Fayl saxlanmadı')}gx.busy='';drawGx()}
 async function saveGx(){readGx();const e=gx.e;if(!num(e.amount)){toast('Məbləği yazın');return}
-  const rec={date:e.date||today(),cat:e.cat||'Digər',amount:num(e.amount),note:String(e.note||'').trim(),file:e.file||'',updatedAt:new Date().toISOString()},id=e.id||'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const rec={date:e.date||today(),cat:e.cat||'Digər',amount:num(e.amount),note:String(e.note||'').trim(),file:e.file||'',updatedAt:new Date().toISOString(),by:e.by||who(),byAt:e.byAt||new Date().toISOString()},id=e.id||'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   if(mode==='db'){try{await db.collection('xercler').doc(id).set(rec)}catch(_){toast('Saxlamaq olmadı');return}}else{genExp=[...genExp.filter(x=>x.id!==id),{...rec,id}]}
   modal.hidden=true;modal.innerHTML='';gx=null;toast('Ümumi xərc yazıldı');render()}
 async function delGx(){const e=gx.e;if(!confirmArm('gx'+e.id)){drawGx();return}
   if(mode==='db'){try{await db.collection('xercler').doc(e.id).delete()}catch(_){toast('Silmək olmadı');return}}else genExp=genExp.filter(x=>x.id!==e.id);
   modal.hidden=true;modal.innerHTML='';gx=null;toast('Xərc silindi');render()}
-const gxRow=e=>`<button class="it" data-act="gxopen" data-x2="${esc(e.id)}"><span class="av" style="background:var(--pubg,var(--soft));color:var(--pu,var(--ink))">${I(GIC[e.cat]||'wallet')}</span><span class="mid"><b>${esc(e.cat)}${e.note?' · '+esc(e.note):''}</b><small>${dmy(e.date)}${e.file?' · çek var':''}</small></span><span class="rt"><b>${money(num(e.amount))}</b></span></button>`;
+const gxRow=e=>`<button class="it" data-act="gxopen" data-x2="${esc(e.id)}"><span class="av" style="background:var(--pubg,var(--soft));color:var(--pu,var(--ink))">${I(GIC[e.cat]||'wallet')}</span><span class="mid"><b>${esc(e.cat)}${e.note?' · '+esc(e.note):''}</b><small>${dmy(e.date)}${e.file?' · çek var':''}${byS(e)}</small></span><span class="rt"><b>${money(num(e.amount))}</b></span></button>`;
 const gxList=m=>{const a=gxMonth(m).sort((x,y)=>String(y.date).localeCompare(String(x.date)));return a.length?`<div class="list">${a.map(gxRow).join('')}</div>`:'<div class="empty">Bu ay ümumi xərc yoxdur</div>'};
 let qp=null;
 function openQ(side){const j=jobs.find(x=>x.id===cur);if(!j)return;qp={side,e:side==='exp'?{type:'Taksi',amount:'',note:''}:side==='buy'?{date:today(),supplier:'',no:'',net:'',vat:'',file:''}:newPay(side,prep(clone(j))),busy:''};drawQ();modal.hidden=false}
@@ -1274,6 +1275,10 @@ app.addEventListener('input',onInput);app.addEventListener('change',e=>{const t=
 Object.assign(P,{mail:'M3 6h18v12H3zM3 7l9 6 9-6',send:'M3 11l18-8-8 18-2-8z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4',share:'M12 3v12M7 8l5-5 5 5M5 13v7h14v-7',hist:'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4l3 2',zip:'M6 3h9l4 4v14H6zM11 3v2M11 7v2M11 11v2'});
 let inbox=[],cs=null,mailOk=null;
 const who=()=>(window.netaUser&&(window.netaUser.ad||window.netaUser.email))||'Siz';
+const uFirst=()=>{const a=window.netaUser&&window.netaUser.ad;return a?String(a).trim().split(/\s+/)[0]:'Emil bəy'};
+const byS=o=>o&&o.by?' · '+esc(String(o.by).split(/\s+/)[0]):'';
+function stampBy(d){const o=jobs.find(x=>x.id===d.id),now=new Date().toISOString(),me=who();if(!o){d.createdBy=d.createdBy||me;d.createdAt=d.createdAt||now}
+  ['payIn','payOut','invoices','purchases','expenses','files','sends'].forEach(k=>{const old=new Set(((o&&o[k])||[]).map(x=>JSON.stringify(x)));(d[k]||[]).forEach(x=>{if(x&&typeof x==='object'&&!x.by&&!old.has(JSON.stringify(x))){x.by=me;x.byAt=now}})})}
 const addDays=(d,n)=>{const x=new Date(d||today());x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const daysSince=d=>d?Math.floor((Date.now()-new Date(d))/864e5):0;
 const isDead=j=>isClosed(j)||(!sold(j)&&j.tst==='redd');
@@ -1491,6 +1496,15 @@ Object.assign(PLUS,{
   jvia:t=>{jvia=t.dataset.p;render()}
 });
 
+function whoHtml(){const mm=month,inM=d=>String(d||'').startsWith(mm),P={},G=n=>{n=String(n||'').trim()||'Qeyd olunmayıb';return P[n]=P[n]||{q:0,s:0,sale:0,pay:0,pi:0,inv:0,buy:0,exp:0,ex:0,docs:0,snd:0}};
+  jobs.forEach(j=>{if(inM(j.date)&&j.createdBy){const p=G(j.createdBy);p.q++;if(sold(j)){p.s++;p.sale+=calc(j).total}}
+    (j.payIn||[]).forEach(x=>{if(x.by&&inM(x.date)){G(x.by).pay++;G(x.by).pi+=num(x.amount)}});(j.invoices||[]).forEach(x=>{if(x.by&&inM(x.date))G(x.by).inv++});
+    (j.purchases||[]).forEach(x=>{if(x.by&&inM(x.date))G(x.by).buy++});(j.expenses||[]).forEach(x=>{if(x.by&&inM(x.byAt)){G(x.by).ex++;G(x.by).exp+=num(x.amount)}});
+    (j.files||[]).forEach(x=>{if(x.by&&inM(x.byAt))G(x.by).docs++});(j.sends||[]).forEach(x=>{if(x.by&&x.by!=='Gmail'&&inM(x.at))G(x.by).snd++})});
+  genExp.forEach(e=>{if(e.by&&inM(e.date)){G(e.by).ex++;G(e.by).exp+=num(e.amount)}});
+  const a=Object.entries(P).filter(([k])=>k!=='Qeyd olunmayıb');if(!a.length)return '';
+  const L=(t,v)=>v?`<div class="row2" style="margin-top:4px"><span>${t}</span><b>${v}</b></div>`:'';
+  return `<div class="sec"><div class="sh"><h2>Kim nə etdi · ${AY[+mm.slice(5,7)-1]}</h2></div>${a.map(([n,p])=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">${av(n)}<b>${esc(n)}</b></div>${L('Təklif verdi',p.q)}${L('Satışa çevrildi',p.s?p.s+' · '+money(p.sale,0):0)}${L('Təklif göndərdi',p.snd)}${L('Ödəniş yazdı',p.pay?p.pay+' · '+money(p.pi,0):0)}${L('Qaimə kəsdi',p.inv)}${L('Alış qaiməsi yazdı',p.buy)}${L('Xərc yazdı',p.ex?p.ex+' · '+money(p.exp,0):0)}${L('Sənəd yüklədi',p.docs)}</div>`).join('')}</div>`}
 function startLocal(){if(mode!=='loading')return;mode='local';jobs=[];demo=false;render()}
 (async()=>{
   const to=setTimeout(()=>{},1);

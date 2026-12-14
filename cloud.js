@@ -88,7 +88,8 @@ async function adminPollOnce(){try{const {data}=await sb.rpc('uzv_siyahisi');con
 sb.auth.getSession().then(({data})=>check(data.session));
 let lastUid=null;sb.auth.onAuthStateChange((ev,s)=>{const uid=s&&s.user&&s.user.id;if(ev==='SIGNED_IN'&&uid!==lastUid){lastUid=uid;if(!session)check(s)}if(ev==='SIGNED_OUT'){if(session){session=null;location.reload()}}if(s)session=s});
 window.netaMenu=async()=>{if(!session)return;const d=document.createElement('div');d.id='nm';
-  const draw=(st,msg)=>{d.innerHTML=`<div class="bx"><b>Hesab</b><p style="margin:6px 0 12px;color:var(--mut)">${session.user.email}</p>
+  const draw=(st,msg)=>{d.innerHTML=`<div class="bx"><b>Hesab</b><p style="margin:6px 0 8px;color:var(--mut)">${session.user.email}</p>
+  <b style="font-size:14px">Proqramda adınız</b><input id="nmad" value="${esc((window.netaUser||{}).ad||'')}" placeholder="Ad Soyad" style="width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:inherit;padding:0 12px;font:inherit;margin-top:4px"><button data-q="ad">Adı saxla</button><div style="height:10px"></div>
   <b style="font-size:14px">Claude (sənəd oxuma)</b><p style="margin:4px 0 6px;font-size:13px;color:var(--mut)">${st===null?'Yoxlanır…':st.connected?'Qoşulub ✓ (açar …'+st.tail+')':'Hələ qoşulmayıb'}</p>
   <input id="nmk" type="password" autocomplete="off" placeholder="API açarını yapışdırın (sk-ant-…)" style="width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:inherit;padding:0 12px;font:inherit">
   <button data-q="key">Açarı saxla</button><p style="font-size:13px;min-height:18px;margin:6px 0 0;color:${msg&&msg.ok?'#10a05c':'#e0453a'}">${msg?msg.t:''}</p>
@@ -97,6 +98,7 @@ window.netaMenu=async()=>{if(!session)return;const d=document.createElement('div
   const status=async()=>{try{const {data}=await sb.functions.invoke('oxu',{body:{action:'keyStatus'}});return data||{connected:false}}catch(_){return {connected:false}}};
   draw(null);document.body.appendChild(d);let st=await status();draw(st);
   d.onclick=async e=>{const q=e.target.dataset&&e.target.dataset.q;if(e.target===d||q==='c')d.remove();if(q==='users'){d.remove();usersPanel();return}if(q==='out'){await sb.auth.signOut();location.reload()}
+    if(q==='ad'){const v=d.querySelector('#nmad').value.trim();if(!v)return;const {error}=await sb.rpc('adimi_deyis',{p_ad:v});if(error){draw(st,{t:error.message});return}window.netaUser.ad=v;location.reload();return}
     if(q==='key'){const k=d.querySelector('#nmk').value.trim();if(!k)return;e.target.textContent='Yoxlanır…';e.target.disabled=true;
       const {data,error}=await sb.functions.invoke('oxu',{body:{action:'setKey',key:k}});let m='Alınmadı';if(error){try{m=(await error.context.json()).error||m}catch(_){}draw(st,{t:m})}else{st={connected:true,tail:data.tail};draw(st,{t:'Açar saxlandı və yoxlandı ✓',ok:true})}}}};
 
@@ -151,4 +153,17 @@ const caps={db,assets,sample,downloads,user:{}};
 window.claude={use:async n=>{await ready;if(!(n in caps))throw new Error('yoxdur');return caps[n]}};
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- avtomatik yeniləmə: yeni versiya çıxanda proqram özü yenilənir ---------- */
+const busyUI=()=>!!(document.querySelector('.fbar')||document.querySelector('#modal:not([hidden])')||document.getElementById('nm')||document.getElementById('up')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)));
+let pendingV=null,lastChk=0;
+async function checkV(){if(!window.NETA_V)return;const now=Date.now();if(now-lastChk<20000)return;lastChk=now;
+  try{const r=await fetch('version.txt?t='+now,{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==window.NETA_V)pendingV=v}catch(_){return}
+  if(pendingV)applyV()}
+function applyV(){if(!pendingV)return;if(busyUI()){setTimeout(applyV,15000);return}
+  try{sessionStorage.setItem('neta-upd','1')}catch(_){}
+  (navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}):Promise.resolve()).finally(()=>location.reload())}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkV()});
+window.addEventListener('focus',checkV);setInterval(checkV,3*60*1000);setTimeout(checkV,4000);
+try{if(sessionStorage.getItem('neta-upd')){sessionStorage.removeItem('neta-upd');ready.then(()=>setTimeout(()=>{const t=document.createElement('div');t.className='toast';t.textContent='Proqram yeniləndi ✓';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)},800))}}catch(_){}
 })();
