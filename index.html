@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3d91">
+<title>Neta İş Mərkəzi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Neta İş">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly banking-app feel for a busy trader, no spreadsheets
+   IDEA: a phone wallet for the business – each sale is a card you tap
+   PICTURE: gradient profit card on top, round quick actions, donut of where money went
+   COLOUR and TYPE: water blue gradient, white cards, orange for debts, green for profit; Inter
+   LAYOUT: one phone-width column, floating tab bar with central + button */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f8,#060d18);--card:light-dark(#ffffff,#101c2e);--ink:light-dark(#0d1b2e,#eaf0f8);--mut:light-dark(#6b7a90,#93a4bc);
+--line:light-dark(#e6ecf4,#1b2b44);--soft:light-dark(#f3f6fb,#16243a);--b1:#0b3d91;--b2:#1f6fe5;--bl:light-dark(#1f6fe5,#6aa6ff);
+--blbg:light-dark(#e7f0ff,#132a4d);--org:#ff7a1a;--orgbg:light-dark(#fff0e4,#3a230f);--grn:light-dark(#10a05c,#4fd197);--grnbg:light-dark(#e2f7ec,#0f2e20);
+--red:light-dark(#e0453a,#ff8a80);--pur:#7b5cff;--sh:0 4px 18px light-dark(rgba(15,40,90,.08),rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.phone{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:110px}
+@media(min-width:560px){body{background:light-dark(#d9e3f1,#03070e)}.phone{margin:24px auto;min-height:calc(100vh - 48px);border-radius:32px;overflow:hidden;box-shadow:0 20px 60px rgba(10,30,70,.25)}}
+.hd{background:linear-gradient(150deg,var(--b1),var(--b2));color:#fff;padding:20px 18px 70px;border-radius:0 0 28px 28px}
+.hd .top{display:flex;align-items:center;gap:12px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;color:#fff}
+.hd .av{background:rgba(255,255,255,.18)}
+.hd .hi{font-size:13px;opacity:.8}.hd .nm{font-weight:700;font-size:17px}
+.hd .md{margin-inline-start:auto;font-size:12px;background:rgba(255,255,255,.16);padding:5px 10px;border-radius:99px;white-space:nowrap}
+.bal{margin:-52px 16px 0;background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--sh);position:relative}
+.bal .l{color:var(--mut);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.bal .v{font-size:clamp(32px,9vw,40px);font-weight:800;letter-spacing:-.02em;margin:4px 0 2px;white-space:nowrap}
+.trend{font-size:13px;font-weight:600}.up{color:var(--grn)}.dn{color:var(--red)}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.qa button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink);padding:0}
+.qa .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--blbg);color:var(--bl)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sec{padding:0 16px;margin-top:22px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sh h2{margin:0;font-size:18px}
+.sh button{background:none;border:0;color:var(--bl);font-weight:600;font-size:14px;min-height:36px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--sh)}
+.tile .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;margin-bottom:10px}
+.tile span{display:block;color:var(--mut);font-size:13px}.tile b{font-size:18px;white-space:nowrap}
+.c-bl{background:var(--blbg);color:var(--bl)}.c-or{background:var(--orgbg);color:var(--org)}.c-gr{background:var(--grnbg);color:var(--grn)}.c-pu{background:light-dark(#efeaff,#241b4a);color:light-dark(#6a4cf0,#b3a2ff)}
+.list{background:var(--card);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
+.it{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:13px 14px;text-align:start;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}.it:active{background:var(--soft)}
+.it .mid{flex:1;display:flex;flex-direction:column}.it .mid b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it small{color:var(--mut);font-size:13px}.it .rt{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.it .rt b{white-space:nowrap}
+.pill{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;background:var(--blbg);color:var(--bl)}
+.p-ok{background:var(--grnbg);color:var(--grn)}.p-debt{background:var(--orgbg);color:var(--org)}.p-tek{background:light-dark(#efeaff,#241b4a);color:light-dark(#6a4cf0,#b3a2ff)}
+.empty{color:var(--mut);padding:26px 16px;text-align:center;background:var(--card);border-radius:22px;font-size:14px}
+.note{margin:14px 16px 0;padding:11px 14px;border-radius:16px;background:var(--orgbg);color:light-dark(#8a4300,#ffc59a);font-size:13.5px}
+.bar{display:flex;align-items:center;gap:10px;padding:16px 16px 6px}
+.bar h1{font-size:24px;margin:0;flex:1}
+.rb{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink)}
+.srch{display:flex;align-items:center;gap:10px;margin:8px 16px 0;background:var(--card);border-radius:16px;padding:0 14px;box-shadow:var(--sh);color:var(--mut)}
+.srch input{border:0;background:none;outline:0;min-height:50px;width:100%;font-size:16px;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 16px;border-radius:99px;border:0;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:600;color:var(--mut)}
+.chip.on{background:var(--b1);color:#fff}
+.dh{background:linear-gradient(150deg,var(--b1),var(--b2));color:#fff;padding:14px 16px 26px;border-radius:0 0 28px 28px}
+.dh .row{display:flex;align-items:center;gap:10px}.dh .rb{background:rgba(255,255,255,.16);box-shadow:none;color:#fff}
+.dh .who{display:flex;align-items:center;gap:12px;margin-top:16px}.dh .who .av{width:52px;height:52px;font-size:18px;background:rgba(255,255,255,.2)}
+.dh h1{font-size:21px;margin:0;line-height:1.2}.dh small{opacity:.8;font-size:13px}
+.dh .amt{font-size:34px;font-weight:800;margin-top:14px;letter-spacing:-.02em}.dh .amt small{display:block;font-size:13px;font-weight:500}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px;position:relative}
+.steps:before{content:"";position:absolute;top:13px;left:12.5%;right:12.5%;height:3px;background:rgba(255,255,255,.25);border-radius:3px}
+.steps .fill{position:absolute;top:13px;left:12.5%;height:3px;background:#fff;border-radius:3px}
+.steps button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:600;position:relative;padding:0;opacity:.7}
+.steps button i{width:28px;height:28px;border-radius:50%;background:#3a6fd0;border:3px solid rgba(255,255,255,.35);display:grid;place-items:center;font-style:normal}
+.steps button.on{opacity:1}.steps button.on i{background:#fff;color:var(--b1);border-color:#fff}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:-0px 16px 0;position:relative;top:-14px}
+.acts button{background:var(--card);border:0;border-radius:18px;box-shadow:var(--sh);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.acts .ic{color:var(--bl)}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:16px}
+.split{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:12px 0}
+.split i{display:block;height:100%}
+.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.leg div{display:flex;gap:8px;align-items:flex-start;font-size:13px}.leg div i{width:10px;height:10px;border-radius:3px;margin-top:4px;flex:none}
+.leg b{display:block;font-size:15px;white-space:nowrap}.leg span{color:var(--mut)}
+.big{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.big b{font-size:24px;font-weight:800;white-space:nowrap}
+.prog{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin:10px 0 8px}.prog i{display:block;height:100%;background:var(--grn);border-radius:6px}
+.row2{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}.row2 b{color:var(--ink);white-space:nowrap}
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doc{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column;gap:8px;border:0;text-align:start}
+.doc .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--mut)}
+.doc.ok .ic{background:var(--grnbg);color:var(--grn)}.doc b{font-size:14px}.doc small{font-size:12.5px;color:var(--mut)}.doc.ok small{color:var(--grn);font-weight:600}
+.del{display:block;margin:26px auto 0;background:none;border:0;color:var(--red);font-weight:600;min-height:44px}
+.fm{padding:0 16px}
+.fbar{position:sticky;top:0;z-index:4;background:var(--bg);display:flex;align-items:center;gap:10px;padding:14px 16px}
+.fbar h1{flex:1;text-align:center;font-size:17px;margin:0}
+.fbar .sv{background:var(--b1);color:#fff;border:0;border-radius:14px;min-height:44px;padding:0 18px;font-weight:700}
+.fbar .cx{background:var(--card);border:0;border-radius:14px;min-height:44px;padding:0 14px;font-weight:600;box-shadow:var(--sh)}
+.grp{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:6px 16px;margin-bottom:14px}
+.grp h3{font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:600}
+.fl{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.fl:last-child{border:0}
+.fl span{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+.fl input,.fl select,.fl textarea{width:100%;border:0;background:none;outline:0;min-height:36px;font-size:16px;padding:0}
+.fl textarea{min-height:60px;padding-top:6px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pc{background:var(--soft);border-radius:18px;padding:10px 12px;margin:10px 0}
+.pc .t{display:flex;gap:8px;align-items:center}.pc .t select{width:auto;max-width:42%;border:0;background:var(--card);border-radius:10px;min-height:38px;padding:0 8px;font-weight:600;font-size:15px}
+.pc .t input{flex:1;border:0;background:none;outline:0;min-height:38px;font-size:16px;font-weight:600}
+.pc .n3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.pc label{background:var(--card);border-radius:12px;padding:6px 10px;font-size:11.5px;color:var(--mut);font-weight:600}
+.pc label input{display:block;width:100%;border:0;background:none;outline:0;font-size:16px;color:var(--ink);font-weight:600;min-height:28px;padding:0}
+.ptx{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:10px;font-size:15px}
+.pc .n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pc .t .bin{flex:none;width:36%;background:var(--card);border-radius:10px;padding:0 10px;font-weight:700;font-size:15px}
+.isup{width:100%;border:0;background:var(--card);border-radius:10px;min-height:38px;padding:0 10px;font-size:15px;margin-top:6px;outline:0}
+.pc .tot{font-size:13px;color:var(--mut);text-align:end;margin-top:6px}.pc .tot b{color:var(--ink)}
+.xb{width:38px;height:38px;border-radius:12px;border:0;background:var(--card);color:var(--red);display:grid;place-items:center;flex:none}
+.add{width:100%;min-height:46px;border:2px dashed var(--line);background:none;border-radius:16px;color:var(--bl);font-weight:700;margin:4px 0 12px}
+.etype{display:flex;gap:6px;flex-wrap:wrap}.etype button{border:0;border-radius:99px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600;background:var(--card);color:var(--mut)}
+.etype button.on{background:var(--b1);color:#fff}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--line);font-size:15px}.sw:last-child{border:0}
+.sw input{appearance:none;width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.sw input:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.sw input:checked{background:var(--grn)}.sw input:checked:after{left:23px}
+.live{position:sticky;bottom:14px;z-index:3;background:linear-gradient(150deg,var(--b1),var(--b2));color:#fff;border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;box-shadow:0 10px 30px rgba(11,61,145,.35);margin-top:6px}
+.live span{display:block;font-size:11.5px;opacity:.8}.live b{font-size:15px;white-space:nowrap}
+.mon{display:flex;align-items:center;justify-content:space-between;margin:8px 16px 0;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:6px}
+.mon b{font-size:16px}.mon .rb{box-shadow:none;background:var(--soft)}
+.donut{display:flex;align-items:center;gap:16px}.donut svg{width:140px;height:140px;flex:none}
+.donut .leg{grid-template-columns:1fr;gap:8px;flex:1}
+@media(max-width:380px){.donut{flex-direction:column}}
+.bars div{margin:10px 0}.bars .bl{display:flex;justify-content:space-between;font-size:14px;gap:8px}.bars .bl b{white-space:nowrap}
+.bars .bt{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:5px}.bars .bt i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--b2),#5fb0ff)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn{min-height:50px;border-radius:16px;border:0;font-weight:700;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--b1);color:#fff}
+details.set{margin-top:14px}details.set summary{cursor:pointer;font-weight:600;color:var(--mut);min-height:44px;display:flex;align-items:center}
+.nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(448px,calc(100% - 24px));background:var(--card);border-radius:26px;box-shadow:0 10px 34px light-dark(rgba(15,40,90,.18),rgba(0,0,0,.5));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;padding:6px;z-index:6;margin-bottom:env(safe-area-inset-bottom)}
+.nav button{background:none;border:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut)}
+.nav button.on{color:var(--bl)}
+.nav .fab{width:58px;height:58px;margin:-26px auto 0;border-radius:20px;background:linear-gradient(150deg,var(--b1),var(--b2));color:#fff;box-shadow:0 8px 20px rgba(31,111,229,.45)}
+.nav .fab svg{width:28px;height:28px}
+#modal{position:fixed;inset:0;background:rgba(5,15,30,.55);z-index:10;overflow:auto;padding:16px}
+#modal[hidden]{display:none}
+.sheet{max-width:680px;margin:0 auto;background:#fff;color:#111;border-radius:16px;padding:clamp(16px,4vw,32px);font-size:14px}
+.sheet .qh{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #0b3d91;padding-bottom:12px;flex-wrap:wrap}
+.sheet .logo{display:flex;align-items:center;gap:10px;font-weight:800;color:#0b3d91;font-size:20px}
+.sheet table{width:100%;border-collapse:collapse;margin-top:10px}.sheet td,.sheet th{padding:8px 6px;border-bottom:1px solid #ddd;text-align:start}.sheet .n{text-align:end;white-space:nowrap}
+.sheet .tt{margin-inline-start:auto;max-width:300px;margin-top:10px}.sheet .tt div{display:flex;justify-content:space-between;padding:4px 0}.sheet .tt .f{font-weight:800;border-top:2px solid #0b3d91;margin-top:4px;padding-top:8px}
+.sheet .stock{margin-top:16px;padding:10px;background:#e8f5ee;color:#0f6a40;border-radius:8px;font-weight:600}
+.mb{max-width:680px;margin:0 auto 10px;display:flex;justify-content:flex-end}.mb button{background:#fff;color:#111;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:14px;z-index:20;max-width:90vw}
+.loading{padding:120px 16px;text-align:center;color:var(--mut)}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.a4{width:794px;height:1123px;background:#fff;color:#000;position:relative;overflow:hidden;font:13.5px/1.45 "Noto Serif",Georgia,serif;color-scheme:light}
+.a4in{height:1123px;padding:60px 64px 64px;box-sizing:border-box;overflow:hidden}
+.a4 p{margin:0 0 8px}.a4 .c{text-align:center}.a4 .r{text-align:right}.a4 .j{text-align:justify}
+.a4.qdoc{font:11px/1.45 Inter,Arial,sans-serif}.a4.qdoc .a4in{padding:0 56px 60px}
+.a4ft{position:absolute;left:56px;right:56px;bottom:22px;border-top:1px solid #c9ced3;padding-top:6px;display:flex;justify-content:space-between;font:9px Inter,Arial,sans-serif;color:#6b7280}
+.qhd{margin:0 -56px 18px}.qbar{background:#0b3c5d;color:#fff;display:flex;align-items:center;gap:16px;padding:0 56px;height:122px}.qn{flex:1;display:flex;flex-direction:column}.qn b{font-size:26px}.qn span{font-size:10.5px;margin-top:4px}.qr{text-align:right;display:flex;flex-direction:column}.qr b{font-size:20px;margin-bottom:8px}.qr span{font-size:10.5px;margin-top:3px}.qacc{height:6px;background:#1d74b5}
+.qinfo{border-collapse:collapse}.qinfo th{text-align:left;width:105px;padding:2px 0}.qinfo td{padding:2px 0}
+.qmv b{color:#0b3c5d;font-size:12.5px;display:block;margin:14px 0 4px}.qmv p{margin:0 0 12px}
+table.qt{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:-1px}.qt td,.qt th{border:1px solid #c9ced3;padding:6px;vertical-align:middle;overflow-wrap:anywhere}.qt .qth th{background:#0b3c5d;color:#fff;border-color:#0b3c5d;font-size:9.5px;text-align:center}.qt .nm{font-weight:700}
+.qtot{margin:16px 0 0 auto;width:300px}.qtot div{display:flex;justify-content:space-between;padding:4px 8px}.qtot .y{background:#1d74b5;color:#fff;font-weight:700;font-size:12.5px;margin-top:4px;padding:6px 8px}
+.qterms h4{color:#0b3c5d;margin:22px 0 4px;font-size:12.5px}.qterms div{display:flex;gap:12px;border-bottom:1px solid #c9ced3;padding:5px 0}.qterms b{width:105px;flex:none}
+.qfoot{display:flex;gap:30px;margin-top:18px}.qrek{border:1px solid #c9ced3;padding:10px 12px;width:340px;display:flex;flex-direction:column;gap:2px}.qsig{display:flex;flex-direction:column;gap:2px}.qsig i{display:block;width:130px;border-bottom:1px solid #222;height:34px;margin-bottom:6px}
+.a4 h1.dt{text-align:center;font-size:20px;margin:0 0 10px}.a4 h3{font-size:14px;margin:14px 0 6px}
+.nbox{margin-left:auto;width:270px;border-collapse:collapse;margin-top:30px}.nbox td{border:1px solid #000;padding:2px 8px;height:22px;font-size:12.5px}
+.parties{display:flex;gap:40px;margin-top:40px;align-items:flex-start}.pbox{flex:1;border:1px solid #000;font-size:12.5px;line-height:1.55;padding-bottom:4px}.pbox>div{padding:0 6px}.pbox .ph{background:#ddd;text-align:center;font-weight:700;border-bottom:1px solid #000;margin-bottom:6px}
+table.ft,table.gt{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:-1px}.ft td,.ft th,.gt td,.gt th{border:1px solid #000;padding:3px 6px;font-size:12.5px;overflow-wrap:anywhere}.ft .fh th{background:#ddd}.gt th{padding:10px 6px}.gt.gbig td{padding:11px 6px}
+.sig1{display:flex;gap:20px;align-items:flex-end;margin:40px 0 0 40px}.a4 .ln{display:inline-block;border-bottom:1px solid #000;height:14px;vertical-align:bottom}
+.a4.bdoc{font:12px/1.5 Inter,Arial,sans-serif}.a4.bdoc .a4in{padding:44px 52px 70px}
+.bh{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.bl{display:flex;gap:12px;align-items:center}.bn{font-size:28px;font-weight:800;color:#0b3c5d;letter-spacing:-.5px;line-height:1}.bt{font-size:10px;color:#4b5b70;margin-top:4px}
+.br{width:330px}.bband{background:#0b3c5d;color:#fff;font-weight:700;font-size:14px;text-align:center;padding:9px 10px;letter-spacing:.3px}
+.bmeta{width:100%;border-collapse:collapse;margin-top:6px}.bmeta th{text-align:right;font-weight:600;color:#4b5b70;padding:2px 10px 2px 0;width:46%}.bmeta td{font-weight:700;padding:2px 0}
+.bco{font-size:10.5px;color:#333;margin-top:12px;line-height:1.55}.bacc{height:3px;background:linear-gradient(90deg,#0b3c5d,#1d74b5);margin:10px 0 16px}
+.bpart{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.bpart>div{border-left:3px solid #1d74b5;background:#f3f7fb;padding:8px 12px;font-size:11.5px}.bpart span{display:block;font-size:9.5px;color:#4b5b70;text-transform:uppercase;letter-spacing:.5px}.bpart b{display:block;font-size:13px;margin:2px 0}
+table.btb{width:100%;border-collapse:collapse;table-layout:fixed}.btb td,.btb th{padding:8px 6px;overflow-wrap:anywhere}.btb .bth th{background:#0b3c5d;color:#fff;font-size:10.5px;font-weight:700;text-align:center}.btb td{border-bottom:1px solid #1d74b5}
+.btot{width:270px;margin:12px 0 0 auto}.btot div{display:flex;justify-content:space-between;padding:3px 8px}.btot .y{background:#1d74b5;color:#fff;margin-top:4px;padding:6px 8px;font-size:13px}
+.bwords{margin-top:10px;font-size:11.5px}.bp{text-align:justify;line-height:1.7;margin:6px 0 14px}
+.bterms{margin-top:22px;font-size:11.5px}.bterms h4,.bbank h4{margin:0 0 4px;font-size:11.5px;color:#0b3c5d;text-decoration:underline}
+.bfoot2{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:22px}.bbank{font-size:11px;line-height:1.6}.bsign{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;min-width:200px}.bsign i,.bsig i{font-style:normal;color:#6b7280;margin-top:6px}
+.a4 .ln2{display:block;width:170px;border-bottom:1px solid #000;height:34px;margin:4px 0 4px}
+.bsig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px;font-size:11.5px}.bsig>div{border-top:3px solid #0b3c5d;padding-top:8px}.bsig b{display:block;margin:2px 0}.bsl{font-size:10px;font-weight:700;color:#1d74b5;letter-spacing:.8px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:30px}.cityrow{display:flex;justify-content:space-between}
+.scan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.sbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:18px;background:var(--blbg);color:var(--bl);font-weight:700;font-size:14px;cursor:pointer;text-align:center}
+.sbtn svg{width:28px;height:28px}.sbtn small{font-weight:500;font-size:11.5px;opacity:.8}
+.busy{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--soft);font-weight:600;margin-bottom:10px;font-size:14px}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--bl);animation:sp 1s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
+.rev{border:2px solid var(--grn);border-radius:18px;padding:12px 14px;margin-bottom:12px}
+.rev .rh{display:flex;gap:8px;align-items:center;color:var(--grn);font-weight:700;margin-bottom:6px}
+.rev dl{margin:0}.rev dl div,.rk2 div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.rev dt,.rk2 dt{color:var(--mut);flex:none}.rev dd,.rk2 dd{margin:0;font-weight:600;text-align:end;overflow-wrap:anywhere}
+.rk2{margin:0}.rk2 div:last-child{border:0}
+.rev .its{font-size:13px;color:var(--mut);margin:8px 0}.rev .its div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.rev .its b{color:var(--ink);white-space:nowrap}
+.rev .btns{margin-top:10px}.rev .btn{min-height:46px;box-shadow:none;background:var(--soft)}.rev .btn.pri{background:var(--grn);color:#fff}
+.warn{color:var(--org);font-size:13px;font-weight:600;margin:8px 0 0}
+.hint2{color:var(--mut);font-size:13.5px;margin:4px 0 12px}
+.flist .it{padding:10px 0}
+.it img.th{width:42px;height:42px;border-radius:12px;object-fit:cover;flex:none;background:var(--soft)}
+.hstat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.hstat>div{background:rgba(255,255,255,.12);border-radius:16px;padding:10px 12px}
+.plist{margin-top:12px;border-top:1px solid var(--line)}.pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pr:last-child{border:0}.pr.ed{cursor:pointer}.chev{color:var(--mut);display:grid;flex:none}.chev svg{width:18px;height:18px}.pr .mid{flex:1;display:flex;flex-direction:column}.pr .mid b{font-size:14px}.pr small{color:var(--mut);font-size:12.5px}
+.dot{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:none}.dot svg{width:18px;height:18px}
+.p-red{background:light-dark(#fde8e6,#3d1512);color:var(--red)}
+.qs{max-width:480px;margin:8vh auto 0;background:var(--card);color:var(--ink);border-radius:24px;padding:16px 18px 18px}.qs h3{margin:4px 0 8px;font-size:19px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.seg button{border:0;border-radius:99px;min-height:36px;padding:0 14px;font-weight:600;font-size:14px;background:var(--soft);color:var(--mut)}.seg button.on{background:var(--b1);color:#fff}
+.hubopt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:2px solid var(--bl);background:var(--blbg);border-radius:18px;padding:14px;margin:6px 0 4px;color:var(--ink)}.hubopt .mid{display:flex;flex-direction:column;flex:1}.hubopt b{font-size:16px}.hubopt small{color:var(--mut);font-size:13px}
+.hubh{margin:16px 2px 8px}.hubh b{display:block}.hubh small{color:var(--mut);font-size:13px}
+.hsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}.hsum>div{background:rgba(255,255,255,.13);border-radius:14px;padding:10px}.hsum small{display:block;font-size:11.5px;opacity:.8}.hsum b{font-size:16px;white-space:nowrap}
+.acts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.act{position:relative;background:var(--card);border:0;border-radius:20px;box-shadow:var(--sh);padding:14px;text-align:start;display:flex;flex-direction:column;gap:3px;color:var(--ink);min-height:118px}.act b{font-size:15.5px;margin-top:8px}.act small{color:var(--mut);font-size:12.5px;line-height:1.3}
+.aic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff}.act .badge{position:absolute;top:12px;right:12px;font-style:normal;background:var(--red);color:#fff;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:700;padding:0 6px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 16px 4px;background:var(--card);border-radius:16px;padding:5px;box-shadow:var(--sh)}.tabs button{border:0;background:none;min-height:42px;border-radius:12px;font-weight:700;color:var(--mut)}.tabs button.on{background:var(--b1);color:#fff}
+details.more .grp{box-shadow:none;padding:0;margin:0}details.more h3{margin-top:14px}
+.lnk{background:none;border:0;text-align:start;padding:0;color:inherit;font:inherit;cursor:pointer}
+.mt{border:0;text-align:start;display:flex;flex-direction:column;gap:2px;cursor:pointer;color:var(--ink)}
+details.pd>summary{list-style:none;cursor:pointer;border-bottom:1px solid var(--line)}details.pd>summary::-webkit-details-marker{display:none}details.pd:last-child>summary{border-bottom:0}details.pd .rt small{color:var(--mut);font-size:12px}
+.open{color:var(--bl);font-weight:700;text-decoration:none;padding:0 10px;min-height:40px;display:grid;place-items:center;flex:none}
+details.grp>summary{cursor:pointer;font-weight:600;min-height:50px;display:flex;align-items:center;color:var(--mut);font-size:14px;list-style:none}
+@media(prefers-reduced-motion:no-preference){.view{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+@media(min-width:900px){.phone{max-width:960px}.acts2{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.nav{width:min(920px,calc(100% - 24px))}.qs{max-width:560px}}
+</style>
+</head>
+<body>
+<div class="phone">
+<main id="app"><div class="loading">Yüklənir…</div></main>
+<nav class="nav" aria-label="Bölmələr">
+<button data-go="home" aria-label="Ana səhifə"></button>
+<button data-go="list" aria-label="Təkliflər"></button>
+<button data-go="money" aria-label="Pul"></button>
+<button data-go="report" aria-label="Hesabat"></button>
+</nav>
+</div>
+<div id="modal" hidden></div>
+<script src="supabase.js"></script>
+<script src="cloud.js"></script>
+<script>
+{
+const P={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',plus:'M12 5v14M5 12h14',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',
+doc:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',back:'M15 18l-6-6 6-6',next:'M9 18l6-6-6-6',check:'M5 12l5 5L20 7',x:'M18 6L6 18M6 6l12 12',
+car:'M5 17h14M6 17l1.5-5h9L18 17M7 17v2M17 17v2M8.5 12l1-3h5l1 3',truck:'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',box:'M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8',wallet:'M3 7h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 13h.01',
+tax:'M9 14l6-6M9.5 8.5h.01M14.5 13.5h.01M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z',up:'M7 17L17 7M8 7h9v9',coin:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v10M9 9.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.6-3 1.9-3 .9-3 1.9 1.3 1.8 3 1.8 3-.8 3-1.8',
+phone:'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',dl:'M12 3v12M7 10l5 5 5-5M5 21h14',down:'M12 5v14M5 12l7 7 7-7',upr:'M12 19V5M5 12l7-7 7 7',grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',users:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',tag:'M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8zM7 7h.01',cam:'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',bank:'M3 21h18M4 10h16M5 10v8M9.5 10v8M14.5 10v8M19 10v8M12 3l9 5H3z'};
+const I=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const BRANDS=['Pedrollo','Grundfos','Wilo','ESPA','DAB','Shimge','Purity','Fancy','Grandfar','Coelbo','PVD','Digər'];
+const ST={teklif:'Təklif',tesdiq:'Təsdiq',tehvil:'Təhvil',bagli:'Bağlandı'},SK=Object.keys(ST);
+const EXP=['Taksi','Çatdırılma','Yükləmə','Digər'],EIC={Taksi:'car','Çatdırılma':'truck','Yükləmə':'box','Digər':'wallet'};
+const DOCS={muqavile:'Müqavilə',protokol:'Qiymət protokolu',akt:'Təhvil-təslim aktı',faktura:'Hesab-faktura'};
+const DOCN={teklif:'Kommersiya təklifi',muqavile:'Müqavilə',protokol:'Qiymət protokolu',akt:'Təhvil-təslim aktı',faktura:'Hesab-faktura',diger:'Sənəd'};
+const REK=[['address','Ünvan'],['director','Direktor'],['bank','Bank'],['bankCode','Bank kodu'],['bankVoen','Bank VÖEN'],['swift','SWIFT'],['account','Hesab (IBAN)'],['corrAccount','Müxbir hesab']];
+const AY=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'],AYQ=['Yan','Fev','Mar','Apr','May','İyn','İyl','Avq','Sen','Okt','Noy','Dek'];
+const COLS=['#1f6fe5','#7b5cff','#10a05c','#ff7a1a','#e0453a','#0aa5b8','#c2479a','#5a6b85'];
+const app=document.getElementById('app'),modal=document.getElementById('modal');
+const SQ={q:'',dq:'',cq:'',pq:'',sq:''};
+let suppliers=[],genExp=[],gx=null;
+const GEXP=['Ofis','Taksi/yol','Telefon/internet','İcarə','Kommunal','Digər'],GIC={'Ofis':'box','Taksi/yol':'car','Telefon/internet':'phone','İcarə':'wallet','Kommunal':'coin','Digər':'wallet'};
+let pasteOn=false,pasteTxt='';
+let assets=null,sample=null,customers=[],busy=null,review=null,pdfP=null;
+let db=null,downloads=null,mode='loading',demo=false,jobs=[],settings={vat:18,tax:20},view='home',cur=null,draft=null,fil='act',dfil='all',curC='',curS='',delArm=false;
+let month=new Date().toISOString().slice(0,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const money=(n,d=2)=>{const neg=n<0,s=Math.abs(Math.round(n*100)/100).toFixed(d),[a,b]=s.split('.');return (neg?'−':'')+a.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(b?','+b:'')+' ₼'};
+const short=d=>{if(!d)return'';const[,m,dd]=String(d).split('-');return +dd+' '+AYQ[+m-1]};
+const dmy=d=>d?String(d).split('-').reverse().join('.'):'';
+const mName=m=>AY[+m.slice(5,7)-1]+' '+m.slice(0,4);
+const shiftM=(m,k)=>{let[y,mo]=m.split('-').map(Number);mo+=k;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}return y+'-'+String(mo).padStart(2,'0')};
+const today=()=>new Date().toISOString().slice(0,10);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sortJ=a=>a.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))||String(y.no).localeCompare(String(x.no)));
+const ini=s=>{const w=String(s||'?').replace(/MMC|ASC|LLC/gi,'').trim().split(/\s+/);return ((w[0]||'?')[0]+((w[1]||'')[0]||'')).toLocaleUpperCase('az')};
+const col=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
+const av=s=>`<span class="av" style="background:${col(s)}">${esc(ini(s))}</span>`;
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+function samples(){
+  const ym=month,pm=shiftM(ym,-1),y=ym.slice(0,4),it=(brand,name,qty,buy,sell,supplier='')=>({brand,name,qty,buy,sell,supplier});
+  return sortJ([
+    {id:'s1',no:'NG-'+y+'-041',date:ym+'-03',customer:'BazarStore MMC',voen:'',phone:'',status:'bagli',buyVat:true,items:[it('Pedrollo','CPm 158',4,210,285,'Su Texnika MMC'),it('PVD','T-GM 107 solenoid klapan',6,38,55,'Su Texnika MMC')],expenses:[{type:'Taksi',amount:25,note:'Anbardan obyektə'},{type:'Yükləmə',amount:20,note:''}],payIn:[{date:ym+'-03',amount:867.3,type:'avans',method:'Köçürmə',note:''},{date:ym+'-10',amount:867.3,type:'qalıq',method:'Köçürmə',note:''}],invoices:[{date:ym+'-03',no:'AA-0012',amount:867.3,kind:'avans'},{date:ym+'-10',no:'AA-0019',amount:867.3,kind:'yekun'}],payOut:[{date:ym+'-04',amount:1260.24,supplier:'Su Texnika MMC',type:'tam',method:'Köçürmə',note:''}],docs:{muqavile:true,protokol:true,akt:true,faktura:true},note:''},
+    {id:'s2',no:'NG-'+y+'-042',date:ym+'-08',customer:'Abşeron Tikinti MMC',voen:'1405283711',rek:{bank:'Kapital Bank ASC, Nəsimi filialı',bankCode:'200004',bankVoen:'9900003611',swift:'AIIBAZ2X',account:'AZ12AIIB38050019441100000000',corrAccount:'AZ37NABZ01350100000000001944',director:'Məmmədov Elçin Rauf oğlu'},phone:'',status:'tehvil',buyVat:true,items:[it('Grundfos','CM 3-5',2,690,890,'Su Texnika MMC'),it('Wilo','Helix V 1005',1,1850,2380,'Aqua Market MMC')],expenses:[{type:'Çatdırılma',amount:60,note:'Sumqayıt'}],payIn:[{date:ym+'-08',amount:2000,type:'avans',method:'Köçürmə',note:''}],invoices:[{date:ym+'-08',no:'AA-0015',amount:2000,kind:'avans'}],payOut:[{date:ym+'-09',amount:1000,supplier:'Su Texnika MMC',type:'avans',method:'Nağd',note:''}],dueDate:ym+'-12',supDue:ym+'-28',docs:{muqavile:true,protokol:true,akt:true,faktura:false},note:'Qalıq ödəniş ay sonu'},
+    {id:'s3',no:'NG-'+y+'-043',date:ym+'-14',customer:'Aqua Servis MMC',voen:'',phone:'',status:'tesdiq',buyVat:false,items:[it('DAB','E.sybox 30/50',1,1420,1790,'Aqua Market MMC')],expenses:[{type:'Taksi',amount:15,note:''}],paid:0,docs:{muqavile:true},note:''},
+    {id:'s4',no:'NG-'+y+'-044',date:ym+'-18',customer:'Gənclik Residence',voen:'',phone:'',status:'teklif',buyVat:true,items:[it('ESPA','Prisma 15 4M',3,520,690),it('Shimge','JET 100',2,140,195)],expenses:[],paid:0,docs:{},note:'Cavab gözlənilir'},
+    {id:'s5',no:'NG-'+pm.slice(0,4)+'-038',date:pm+'-22',customer:'BazarStore MMC',voen:'',phone:'',status:'bagli',buyVat:true,items:[it('Coelbo','Switchmatic 2',5,95,135)],expenses:[{type:'Taksi',amount:12,note:''}],paid:796.5,docs:{muqavile:true,protokol:true,akt:true,faktura:true},note:''}
+  ]);
+}
+const supOf=(j,i)=>String(i.supplier||j.supplier||'').trim();
+const uid=()=>Math.random().toString(36).slice(2,9);
+const PT={avans:'Avans',qalıq:'Qalıq',tam:'Tam'},PM=['Köçürmə','Nağd','Kart'];
+const allBrands=()=>[...new Set([...BRANDS.filter(b=>b!=='Digər'),...(settings.brands||[]),...jobs.flatMap(j=>(j.items||[]).map(i=>String(i.brand||'').trim()))].filter(b=>b&&b!=='Digər'))].sort((a,b)=>a.localeCompare(b,'az'));
+function calc(j){
+  const v=num(settings.vat)/100,t=num(settings.tax)/100;let sale=0,buy=0,buyVat=0;const pur=Array.isArray(j.purchases)?j.purchases:[];
+  (j.items||[]).forEach(i=>{sale+=num(i.qty)*num(i.sell);if(!pur.length)buy+=num(i.qty)*num(i.buy)});
+  if(pur.length){pur.forEach(p=>{buy+=num(p.net);buyVat+=num(p.vat)})}else buyVat=j.buyVat?buy*v:0;
+  const hasBuy=pur.length>0||buy>0;
+  const exp=(j.expenses||[]).reduce((s,e)=>s+num(e.amount),0),saleVat=sale*v,total=sale+saleVat;
+  const gross=sale-buy,ptax=Math.max(0,gross)*t,act=j.status!=='teklif',t0=today();
+  const paid=Array.isArray(j.payIn)&&j.payIn.length?j.payIn.reduce((a,p)=>a+num(p.amount),0):num(j.paid),debt=Math.max(0,total-paid);
+  const sups={},S=n=>(sups[n]=sups[n]||{tot:0,paid:0,debt:0});
+  if(pur.length)pur.forEach(p=>{S(String(p.supplier||'').trim()||'Təchizatçı').tot+=num(p.net)+num(p.vat)});
+  else (j.items||[]).forEach(i=>{const n=supOf(j,i);if(n)S(n).tot+=num(i.qty)*num(i.buy)*(j.buyVat?1+v:1)});
+  const outs=Array.isArray(j.payOut)&&j.payOut.length?j.payOut:(num(j.supPaid)&&j.supplier?[{supplier:j.supplier,amount:j.supPaid}]:[]);
+  outs.forEach(p=>{const n=String(p.supplier||'').trim()||Object.keys(sups)[0]||'Təchizatçı';S(n).paid+=num(p.amount)});
+  let supTotal=0,supPaid=0,supDebt=0;for(const n in sups){const x=sups[n];x.debt=act?Math.max(0,x.tot-x.paid):0;supTotal+=x.tot;supPaid+=x.paid;supDebt+=x.debt}
+  const inv=(j.invoices||[]).reduce((a,q)=>a+num(q.amount),0);
+  return {hasBuy,sale,buy,exp,saleVat,buyVat,vatPay:saleVat-buyVat,total,gross,ptax,net:gross-ptax-exp,paid,debt,supTotal,supPaid,supDebt,sups,inv,uninv:act?Math.max(0,total-inv):0,
+    overIn:act&&!!j.dueDate&&j.dueDate<t0&&debt>0.005,overOut:act&&!!j.supDue&&j.supDue<t0&&supDebt>0.005};
+}
+const sold=j=>j.status!=='teklif';
+const isClosed=j=>j.status==='bagli';
+function autoDone(j){const c=calc(j);return sold(j)&&c.total>0&&c.hasBuy&&((j.docs&&j.docs.faktura)||c.inv>=c.total-0.005)&&c.debt<=0.005&&c.supDebt<=0.005}
+function autoClose(d){if(!d.reopen&&d.status!=='bagli'&&autoDone(d)){d.status='bagli';d.closedAt=today();d.closedBy='auto';return 1}
+  if(d.status==='bagli'&&d.closedBy!=='manual'&&!autoDone(d)){d.status='tehvil';delete d.closedAt;delete d.closedBy;return 2}return 0}
+const gxMonth=m=>genExp.filter(e=>String(e.date).startsWith(m));
+const gxSum=m=>gxMonth(m).reduce((a,e)=>a+num(e.amount),0);
+function pill(j,c){if(!sold(j))return '<span class="pill p-tek">Təklif</span>';if(c.total>0&&c.paid>=c.total-0.005)return '<span class="pill p-ok">Ödənilib</span>';if(c.paid>0)return '<span class="pill p-debt">Qismən</span>';return '<span class="pill p-debt">Borc</span>'}
+function total(list){const s={sale:0,buy:0,exp:0,saleVat:0,buyVat:0,vatPay:0,total:0,gross:0,ptax:0,net:0,debt:0,supTotal:0,supDebt:0,supPaid:0,inv:0,uninv:0};list.forEach(j=>{const c=calc(j);for(const k in s)s[k]+=c[k]});return s}
+const monthJobs=m=>jobs.filter(j=>String(j.date).startsWith(m)&&sold(j));
+const debtAll=()=>jobs.filter(sold).reduce((a,j)=>a+calc(j).debt,0),supDebtAll=()=>jobs.filter(sold).reduce((a,j)=>a+calc(j).supDebt,0),uninvAll=()=>jobs.filter(sold).reduce((a,j)=>a+calc(j).uninv,0);
+function note(){
+  if(mode==='local')return '<div class="note">Serverə qoşulmaq olmadı — interneti yoxlayıb proqramı yenidən açın.</div>';
+  if(demo)return '<div class="note">Bunlar nümunə işlərdir. İlk real işinizi saxlayanda silinəcəklər.</div>';return '';
+}
+const row=j=>{const c=calc(j);return `<button class="it" data-open="${esc(j.id)}">${av(j.customer)}<span class="mid"><b>${esc(j.customer||'Müştəri yazılmayıb')}</b><small>${esc(j.no)} · ${short(j.date)}</small></span><span class="rt"><b>${money(c.total,0)}</b>${pill(j,c)}</span></button>`};
+const rows=(a,e='Hələ iş yoxdur')=>a.length?`<div class="list">${a.map(row).join('')}</div>`:`<div class="empty">${e}</div>`;
+const tile=(ic,c,l,v)=>`<div class="tile"><div class="ic ${c}">${I(ic==='qaime'?'doc':ic)}</div><span>${l}</span><b>${money(v,0)}</b></div>`;
+
+function overHtml(){
+  const o=[];jobs.filter(sold).forEach(j=>{const c=calc(j);if(c.overIn)o.push({j,t:'Müştəri ödəməli idi',d:j.dueDate,a:c.debt,cl:'p-debt'});if(c.overOut)o.push({j,t:'Təchizatçıya ödəməli idik',d:j.supDue,a:c.supDebt,cl:'p-red'})});
+  if(!o.length)return '';o.sort((a,b)=>a.d.localeCompare(b.d));
+  return `<div class="sec"><div class="sh"><h2 style="color:var(--red)">Vaxtı keçən ödənişlər</h2><span class="pill p-red">${o.length}</span></div><div class="list">${o.map(x=>`<button class="it" data-open="${esc(x.j.id)}">${av(x.j.customer)}<span class="mid"><b>${esc(x.j.customer)}</b><small>${x.t} · ${dmy(x.d)}</small></span><span class="rt"><b>${money(x.a,0)}</b><span class="pill ${x.cl}">${Math.round((Date.now()-new Date(x.d))/864e5)} gün</span></span></button>`).join('')}</div></div>`;
+}
+function vHome(){
+  const s=total(monthJobs(month)),h=new Date().getHours(),hi=h<12?'Sabahınız xeyir':h<18?'Günortanız xeyir':'Axşamınız xeyir',pend=jobs.filter(j=>j.status==='teklif').length;
+  const A=(act,ic,col,t,sub,extra='')=>`<button class="act" ${act}><span class="aic" style="background:${col}">${I(ic)}</span><b>${t}</b><small>${sub}</small>${extra}</button>`;
+  return `<div class="hd" style="padding-bottom:22px"><div class="top">${LOGO(44,"rgba(255,255,255,.16)")}<div><div class="nm" style="font-size:19px">Neta İş Mərkəzi</div><div class="hi">${hi}, Emil bəy</div></div><span class="md" onclick="window.netaMenu&&netaMenu()" style="cursor:pointer">${mode==='db'&&!demo?'Hesab ✓':demo?'Nümunə':''}</span></div>
+  <div class="hsum"><div><small>Qazanc · ${AY[+month.slice(5,7)-1]}</small><b>${money(s.net-gxSum(month),0)}</b></div><div><small>Alacaq</small><b>${money(debtAll(),0)}</b></div><div><small>Borcumuz</small><b>${money(supDebtAll(),0)}</b></div></div></div>
+  ${note()}${backupNote()}${overHtml()}
+  <div class="sec"><div class="sh"><h2>Nə etmək istəyirsiniz?</h2></div><div class="acts2">
+  ${A('data-act="newq"','plus','#1f6fe5','Yeni təklif ver','Müştəri + məhsul → təklif PDF')}
+  ${A('data-act="pick" data-p="gen"','doc','#7b5cff','Sənəd hazırla','Təklifə müqavilə, akt, faktura',pend?`<i class="badge">${pend}</i>`:'')}
+  ${A('data-act="pick" data-p="scan"','cam','#0aa5b8','Sənəd yüklə / skan','PDF və ya şəkil — özü oxunur')}
+  ${A('data-act="pick" data-p="pay"','coin','#10a05c','Ödəniş yaz','Müştəridən və ya təchizatçıya')}
+  ${A('data-act="pick" data-p="buy"','truck','#7b5cff','Alış qaiməsi yaz','Təchizatçının e-qaiməsi — alış və borc')}
+  ${A('data-act="expch"','car','#ff7a1a','Xərc yaz','Təklif üzrə və ya ümumi (ofis, yol)')}
+  ${A('data-go="list"','search','#5a6b85','Təkliflər','Hamısı, axtarış')}
+  ${A('data-go="custs"','users','#c2479a','Müştərilər','Rekvizitlər, borclar')}
+  ${A('data-go="prods"','tag','#10a05c','Məhsullar','Qiymət tarixçəsi')}
+  ${A('data-go="sups"','truck','#ff7a1a','Təchizatçılar','Alış və borclar')}
+  ${A('data-go="docs"','doc','#1f6fe5','Sənəd arxivi','Bütün PDF və skanlar')}
+  ${A('data-go="report"','chart','#7b5cff','Ay sonu hesabatı','Qazanc, ƏDV, xərclər')}
+  ${A('data-go="backup"','dl','#5a6b85','Ehtiyat nüsxə','Excel-ə yüklə')}
+  </div></div>`;
+}
+function vMoney(){
+  const ins=jobs.filter(j=>sold(j)&&calc(j).debt>0.005).sort((a,b)=>String(a.dueDate||'9').localeCompare(String(b.dueDate||'9'))),sups=supAgg().filter(x=>x.debt>0.005);
+  return bar('Pul')+`<div class="sec" style="margin-top:6px"><div class="tiles">${tile('coin','c-gr','Müştərilərdən alacaq',debtAll())}${tile('truck','c-or','Təchizatçılara borcumuz',supDebtAll())}</div>
+  <button class="btn pri" style="width:100%;margin-top:12px" data-act="pick" data-p="pay">${I('plus')}Ödəniş yaz</button></div>
+  <div class="sec"><div class="sh"><h2>Ümumi xərclər · ${AY[+month.slice(5,7)-1]}</h2><button data-act="gxnew">+ Əlavə et</button></div>${gxList(month)}</div>
+  <div class="sec"><div class="sh"><h2>Kim bizə borcludur</h2></div>${ins.length?`<div class="list">${ins.map(j=>{const c=calc(j);return `<button class="it" data-open="${esc(j.id)}">${av(j.customer)}<span class="mid"><b>${esc(j.customer)}</b><small>${esc(j.no)}${j.dueDate?' · müddət '+dmy(j.dueDate):''}</small></span><span class="rt"><b>${money(c.debt,0)}</b>${c.overIn?'<span class="pill p-red">Vaxtı keçib</span>':'<span class="pill p-debt">Alacaq</span>'}</span></button>`}).join('')}</div>`:'<div class="empty">Alacaq yoxdur</div>'}</div>
+  <div class="sec"><div class="sh"><h2>Biz kimə borcluyuq</h2></div>${sups.length?`<div class="list">${sups.map(x=>`<button class="it" data-sup="${esc(x.name)}">${av(x.name)}<span class="mid"><b>${esc(x.name)}</b><small>${x.jobs.length} iş</small></span><span class="rt"><b>${money(x.debt,0)}</b><span class="pill p-debt">Borcumuz</span></span></button>`).join('')}</div>`:'<div class="empty">Borcumuz yoxdur</div>'}</div>`;
+}
+/* ---- təklif seçici ---- */
+let pk=null;
+const PKT={gen:['Sənəd hazırla','Hansı təklif üçün? Şirkət adı və ya təklif № yazın'],scan:['Sənəd yüklə / skan','Sənəd hansı təklifə aiddir?'],pay:['Ödəniş yaz','Ödəniş hansı təklif üzrədir?'],exp:['Xərc yaz','Xərc hansı təklif üzrədir?'],buy:['Alış qaiməsi yaz','Mal hansı təklif üçün alınıb?']};
+function openPick(p){pk={p,q:''};modal.innerHTML=`<div class="qs"><h3>${PKT[p][0]}</h3><p class="hint2" style="margin:0 0 8px">${PKT[p][1]}</p><label class="srch" style="margin:0;box-shadow:none;background:var(--soft)">${I('search')}<input id="pkq" type="search" placeholder="Məs: Universal, NG-2026-0230…" autocomplete="off"></label><div id="pkr" style="margin-top:10px">${pickList()}</div>
+  ${p==='scan'?'<button class="add" data-act="hubnew" style="margin-top:10px">Yeni təklif kimi aç (müştəri sənədindən)</button>':''}<div class="btns" style="grid-template-columns:1fr;margin-top:12px"><button class="btn" data-act="close">Bağla</button></div></div>`;modal.hidden=false;setTimeout(()=>{const i=document.getElementById('pkq');if(i)i.focus()},80)}
+function pickList(){const q=pk.q;let a=jobs.filter(j=>(pk.p==='scan'||!isClosed(j))&&hit([j.customer,j.no,j.voen,...(j.items||[]).map(i=>i.brand+' '+i.name)],q));
+  if(pk.p==='gen')a=a.sort((x,y)=>(x.status==='teklif'?0:1)-(y.status==='teklif'?0:1));
+  a=a.slice(0,12);if(!a.length)return `<div class="empty">${pk.p==='scan'?'Tapılmadı':'Açıq təklif tapılmadı. Bağlanmış işlər Təkliflər → Bağlanmış bölməsindədir.'}</div>`;
+  return `<div class="list" style="box-shadow:none;border:1px solid var(--line)">${a.map(j=>{const c=calc(j);return `<button class="it" data-act="pkgo" data-x2="${esc(j.id)}">${av(j.customer)}<span class="mid"><b>${esc(j.customer||'—')}</b><small>${esc(j.no)} · ${short(j.date)}</small></span><span class="rt"><b>${money(c.total,0)}</b>${pill(j,c)}</span></button>`}).join('')}</div>`}
+modal.addEventListener('input',e=>{if(e.target.id==='pkq'&&pk){pk.q=e.target.value;const r=document.getElementById('pkr');if(r)r.innerHTML=pickList()}});
+function pickGo(id){const p=pk.p;pk=null;modal.hidden=true;modal.innerHTML='';cur=id;
+  if(p==='gen'){go('detail');openGen(['muqavile','protokol','akt','faktura'])}
+  else if(p==='scan'){draft=prep(clone(jobs.find(j=>j.id===cur)));draft._scan=1;go('form')}
+  else if(p==='pay'){go('detail');dtab='pul';render();openQ('in')}
+  else if(p==='exp'){go('detail');openQ('exp')}
+  else if(p==='buy'){go('detail');dtab='pul';render();openQ('buy')}}
+function match(j){
+  if(fil==='teklif'&&j.status!=='teklif')return false;
+  if(fil==='debt'&&!(sold(j)&&calc(j).debt>0.005))return false;
+  if(fil==='act'&&isClosed(j))return false;
+  if(fil==='open'&&(isClosed(j)||j.status==='teklif'))return false;
+  if(fil==='done'&&!isClosed(j))return false;
+  const q=SQ.q;if(!q)return true;const h=[j.customer,j.no,j.note,j.voen,...(j.items||[]).map(i=>i.brand+' '+i.name)].join(' ').toLocaleLowerCase('az');
+  return q.toLocaleLowerCase('az').split(/\s+/).every(w=>h.includes(w));
+}
+function vList(){
+  const ch=[['act','Açıq'],['teklif','Təkliflər'],['open','Davam edən'],['debt','Borclar'],['done','Bağlanmış'],['all','Hamısı']];
+  return `<div class="bar"><h1>Təkliflər</h1><button class="rb" data-act="new" aria-label="Yeni iş">${I('plus')}</button></div>
+  <label class="srch">${I('search')}<input id="q" type="search" placeholder="Müştəri, təklif №, məhsul…" value="${esc(SQ.q)}" aria-label="Axtar"></label>
+  <div class="chips">${ch.map(([k,t])=>`<button class="chip ${fil===k?'on':''}" data-fil="${k}">${t}</button>`).join('')}</div>${note()}
+  <div class="sec" id="res" style="margin-top:14px">${rows(jobs.filter(match),'Heç nə tapılmadı')}</div>`;
+}
+function split(c){
+  const parts=[['Alış',c.buy,'#7b5cff'],['Xərclər',c.exp,'#ff7a1a'],['Vergi',c.ptax,'#e0453a'],['Xalis qazanc',Math.max(0,c.net),'#10a05c']],sum=parts.reduce((a,p)=>a+p[1],0)||1;
+  return `<div class="split">${parts.map(p=>`<i style="width:${(p[1]/sum*100).toFixed(2)}%;background:${p[2]}"></i>`).join('')}</div><div class="leg">${parts.map(p=>`<div><i style="background:${p[2]}"></i><span>${p[0]}<b>${money(p[1])}</b></span></div>`).join('')}</div>`;
+}
+const payRow=(p,side,k)=>`<div class="pr${k>=0?' ed':''}" ${k>=0?`data-act="qedit" data-p="${side}" data-x="${k}"`:''}><span class="dot ${side==='in'?'c-gr':'c-or'}">${I(side==='in'?'down':'upr')}</span><span class="mid"><b>${PT[p.type]||'Ödəniş'}${side==='out'&&p.supplier?' · '+esc(p.supplier):''}</b><small>${dmy(p.date)} · ${esc(p.method||'')}${p.note?' · '+esc(p.note):''}</small></span>${p.file?`<a class="open" href="/_blob/${esc(p.file)}" target="_blank" rel="noopener">Sənəd</a>`:''}<b class="${side==='in'?'up':''}" style="white-space:nowrap">${side==='in'?'+':'−'}${money(num(p.amount))}</b>${k>=0?`<span class="chev">${I('next')}</span>`:''}</div>`;
+function dueLine(d,over,lbl){if(!d)return '';return `<div class="row2" style="margin-top:6px"><span>${lbl}</span><b style="color:${over?'var(--red)':'var(--ink)'}">${dmy(d)}${over?' · vaxtı keçib':''}</b></div>`}
+function moneyHtml(j,c,pr){
+  const ins=(j.payIn&&j.payIn.length?j.payIn:(num(j.paid)?[{date:j.date,amount:j.paid,type:'tam',method:''}]:[])).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const outs=(j.payOut||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const sp=Object.entries(c.sups);
+  return `<div class="sec"><div class="sh"><h2>Müştəridən ödənişlər</h2><button data-act="qpay" data-p="in">+ Ödəniş</button></div><div class="card">
+  <div class="big"><span style="color:var(--mut)">Ödənilib</span><b style="font-size:18px">${money(c.paid)} / ${money(c.total)}</b></div><div class="prog"><i style="width:${pr.toFixed(1)}%"></i></div>
+  <div class="row2"><span>${pr>=99.9?'Tam ödənilib':'Qalıq — alacağımız'}</span><b style="color:${c.debt>0.005?'var(--org)':'var(--grn)'}">${money(c.debt)}</b></div>${dueLine(j.dueDate,c.overIn,'Ödəmə müddəti')}
+  ${ins.length?`<div class="plist">${ins.map(p=>payRow(p,'in',(j.payIn||[]).indexOf(p))).join('')}</div>`:'<p class="hint2" style="margin:10px 0 0">Hələ ödəniş yazılmayıb.</p>'}</div></div>
+  <div class="sec"><div class="sh"><h2>Qaimələr</h2><button data-act="qpay" data-p="inv">+ Qaimə</button></div><div class="card">
+  <div class="row2"><span>Qaimə kəsilib</span><b>${money(c.inv)}</b></div><div class="row2" style="margin-top:6px"><span>Kəsilməyib</span><b style="color:${c.uninv>0.005?'var(--org)':'var(--grn)'}">${money(c.uninv)}</b></div>
+  ${(j.invoices||[]).length?`<div class="plist">${j.invoices.map((q,k)=>`<div class="pr ed" data-act="qedit" data-p="inv" data-x="${k}"><span class="dot c-bl">${I('doc')}</span><span class="mid"><b>${q.kind==='avans'?'Avans qaimə':'Yekun qaimə'}${q.no?' № '+esc(q.no):''}</b><small>${dmy(q.date)}</small></span><b style="white-space:nowrap">${money(num(q.amount))}</b><span class="chev">${I('next')}</span></div>`).join('')}</div>`:''}</div></div>
+  <div class="sec"><div class="sh"><h2>Alış qaimələri (təchizatçıdan)</h2><button data-act="qpay" data-p="buy">+ Alış qaiməsi</button></div><div class="card">
+  ${(j.purchases||[]).length?`<div class="row2"><span>Cəmi alış (ƏDV ilə)</span><b>${money(c.supTotal)}</b></div><div class="row2" style="margin-top:6px"><span>Alışda ƏDV</span><b>${money(c.buyVat)}</b></div><div class="plist">${j.purchases.map((p,k)=>`<div class="pr ed" data-act="qedit" data-p="buy" data-x="${k}"><span class="dot c-pu">${I('truck')}</span><span class="mid"><b>${esc(p.supplier||'Təchizatçı')}${p.no?' · № '+esc(p.no):''}</b><small>${dmy(p.date)} · ƏDV-siz ${money(num(p.net))} + ƏDV ${money(num(p.vat))}</small></span>${p.file?`<a class="open" href="/_blob/${esc(p.file)}" target="_blank" rel="noopener">Aç</a>`:''}<b style="white-space:nowrap">${money(num(p.net)+num(p.vat))}</b><span class="chev">${I('next')}</span></div>`).join('')}</div>`:`<p class="hint2" style="margin:0">Təklif təsdiqlənib malı alanda təchizatçının e-qaiməsini buraya əlavə edin (skan və ya əl ilə). Qazanc və təchizatçıya borc bundan hesablanır.</p>`}</div></div>
+  <div class="sec"><div class="sh"><h2>Təchizatçılara ödənişlər</h2><button data-act="qpay" data-p="out">+ Ödəniş</button></div><div class="card">
+  ${sp.length?sp.map(([n,x])=>`<div class="row2" style="padding:6px 0"><button class="lnk" data-sup="${esc(n)}"><b>${esc(n)}</b><br><small>alış ${money(x.tot)} · ödənilib ${money(x.paid)}</small></button><b style="color:${x.debt>0.005?'var(--org)':'var(--grn)'}">${x.debt>0.005?'Borcumuz '+money(x.debt):'Ödənilib'}</b></div>`).join(''):'<p class="hint2" style="margin:0">Məhsullarda təchizatçı yazılmayıb.</p>'}
+  ${dueLine(j.supDue,c.overOut,'Bizim ödəmə müddətimiz')}
+  ${outs.length?`<div class="plist">${outs.map(p=>payRow(p,'out',(j.payOut||[]).indexOf(p))).join('')}</div>`:''}</div></div>`;
+}
+function vDetail(){
+  const j=jobs.find(x=>x.id===cur);if(!j){view='list';return vList()}
+  const c=calc(j),si=SK.indexOf(j.status),vt=num(settings.vat);
+  const items=(j.items||[]).map(i=>`<div class="it" style="cursor:default">${av(i.brand)}<span class="mid"><b>${esc(i.brand)} ${esc(i.name)}</b><small>${esc(i.qty)} ${esc(i.unit||'ədəd')} × ${money(num(i.sell))}</small></span><span class="rt"><b>${money(num(i.qty)*num(i.sell))}</b></span></div>`).join('');
+  const ex=(j.expenses||[]).map((e,k)=>`<div class="it" data-act="qedit" data-p="exp" data-x="${k}" style="cursor:pointer"><span class="av" style="background:var(--orgbg);color:var(--org)">${I(EIC[e.type]||'wallet')}</span><span class="mid"><b>${esc(e.type)}</b><small>${esc(e.note||'—')}</small></span><span class="rt"><b>${money(num(e.amount))}</b></span></div>`).join('');
+  const pr=c.total>0?Math.min(100,c.paid/c.total*100):0;
+  return `<div class="dh"><div class="row"><button class="rb" data-go="list" aria-label="Geri">${I('back')}</button><span style="flex:1;text-align:center;font-weight:600">${esc(j.no)}</span><button class="rb" data-act="edit" aria-label="Düzəliş">${I('edit')}</button></div>
+  <div class="who">${av(j.customer)}<div><h1>${j.customer?`<button class="lnk" style="color:#fff;font:inherit" data-cust="${esc(j.customer)}">${esc(j.customer)}</button>`:'Müştəri yazılmayıb'}</h1><small>${dmy(j.date)}${j.voen?' · VÖEN '+esc(j.voen):''}</small></div></div>
+  <div class="amt">${money(c.total)}<small>Müştəri ödəyəcək (ƏDV ${vt}% daxil)</small></div>
+  <div class="steps"><span class="fill" style="width:${si/3*75}%"></span>${SK.map((k,n)=>`<button class="${n<=si?'on':''}" data-act="setst" data-s="${k}"><i>${n<si?'✓':n+1}</i>${ST[k]}</button>`).join('')}</div></div>
+  <div class="acts" style="margin-top:0"><button data-act="gen"><span class="ic">${I('doc')}</span>Sənəd hazırla</button><button data-act="qpay" data-p="in"><span class="ic">${I('coin')}</span>Ödəniş yaz</button><button data-act="qexp"><span class="ic">${I('car')}</span>Xərc yaz</button></div>
+  ${note()}${isClosed(j)?`<div class="sec" style="margin-top:6px"><div class="card" style="display:flex;align-items:center;gap:10px;border:2px solid var(--grn)"><span class="dot" style="background:var(--grn);color:#fff">${I('check')}</span><span style="flex:1"><b style="display:block">Bu iş bağlanıb</b><small style="color:var(--mut)">${j.closedAt?dmy(j.closedAt)+' · ':''}Seçim siyahılarında görünmür</small></span><button class="btn" style="min-height:40px;padding:0 12px" data-act="reopen">Yenidən aç</button></div></div>`:''}
+  <div class="tabs">${[['umumi','Ümumi'],['pul','Pul'],['sened','Sənədlər']].map(([k,t])=>`<button class="${dtab===k?'on':''}" data-act="dtab" data-p="${k}">${t}</button>`).join('')}</div>
+  ${dtab==='umumi'?`<div class="sec" style="margin-top:6px"><div class="card"><div class="big"><span style="color:var(--mut)">Xalis qazanc</span><b style="color:${!c.hasBuy?'var(--mut)':c.net>=0?'var(--grn)':'var(--red)'}">${c.hasBuy?money(c.net):'—'}</b></div>${c.hasBuy?split(c):''}
+  <div class="row2" style="margin-top:14px"><span>Satış (ƏDV-siz)</span><b>${money(c.sale)}</b></div><div class="row2" style="margin-top:6px"><span>Ödəniləcək ƏDV</span><b>${money(c.vatPay)}</b></div>${c.hasBuy?'':`<p class="warn">Alış hələ qeyd olunmayıb — qazanc alış qaiməsi yazılandan sonra hesablanacaq.</p>${sold(j)?`<button class="btn pri" style="width:100%;margin-top:8px" data-act="qpay" data-p="buy">${I('plus')}Alış qaiməsi əlavə et</button>`:''}`}</div></div>
+
+  <div class="sec"><div class="sh"><h2>Məhsullar</h2></div><div class="list">${items||'<div class="empty">Məhsul yoxdur</div>'}</div></div>
+  <div class="sec"><div class="sh"><h2>Xərclər</h2><button data-act="addexp">+ Əlavə et</button></div>${ex?`<div class="list">${ex}</div>`:'<div class="empty">Taksi, çatdırılma kimi xərc yoxdur</div>'}</div>
+  ${j.note?`<div class="sec"><div class="card" style="font-size:15px"><b style="display:block;color:var(--mut);font-size:13px">Qeyd</b>${esc(j.note)}</div></div>`:''}
+  ${REK.some(([k])=>j.rek&&j.rek[k])?`<div class="sec"><div class="sh"><h2>Rekvizitlər</h2><button data-act="cprek">Kopyala</button></div><div class="card" style="padding:6px 16px"><dl class="rk2">${j.voen?`<div><dt>VÖEN</dt><dd>${esc(j.voen)}</dd></div>`:''}${REK.filter(([k])=>j.rek[k]).map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(j.rek[k])}</dd></div>`).join('')}</dl></div></div>`:''}`:''}
+  ${dtab==='pul'?moneyHtml(j,c,pr):''}
+  ${dtab==='sened'?`<div class="sec"><div class="sh"><h2>Fayllar</h2><button data-act="adddoc">+ Sənəd</button></div>${(j.files||[]).length?`<div class="list" style="padding:0 14px">${j.files.map(f=>fileRow(f,-1)).join('')}</div>`:'<div class="empty">PDF və ya skan edilmiş sənəd yoxdur</div>'}</div>
+  <div class="sec"><div class="sh"><h2>Sənəd vəziyyəti</h2><button data-act="gen">Hazırla</button></div><div class="docs">${Object.entries(DOCS).map(([k,t])=>{const ok=j.docs&&j.docs[k];return `<button class="doc ${ok?'ok':''}" data-act="tgdoc" data-d="${k}"><span class="ic">${I(ok?'check':'doc')}</span><b>${t}</b><small>${ok?'Hazırdır':'Hazır deyil'}</small></button>`}).join('')}</div></div>
+  <button class="del" data-act="adddoc" style="color:var(--bl)">+ Sənəd yüklə / skan et</button>`:''}
+  ${isClosed(j)?'':`<button class="del" data-act="closejob" style="color:var(--grn)">${I('check')} İşi bağla</button>`}
+  <button class="del" data-act="del">${delArm?'Əminsiniz? Yenidən basın':'İşi sil'}</button>`;
+}
+function newJob(){return{id:'',no:nextNo(),date:today(),customer:'',voen:'',phone:'',status:'teklif',buyVat:true,items:[{brand:'',name:'',qty:1,buy:'',sell:''}],expenses:[],paid:'',docs:{},note:'',rek:{},files:[],supplier:'',supPaid:0,payIn:[],payOut:[],invoices:[],dueDate:'',supDue:''}}
+function nextNo(){const y=today().slice(0,4);let mx=num(settings.lastQuote)||229;(demo?[]:jobs).forEach(j=>{const m=String(j.no).match(/^NG-(\d{4})-(\d+)$/);if(m&&m[1]===y)mx=Math.max(mx,+m[2])});return 'NG-'+y+'-'+String(mx+1).padStart(4,'0')}
+function liveHtml(c){return `<div><span>Cəmi (ƏDV-siz)</span><b>${money(c.sale,0)}</b></div><div><span>ƏDV 18%</span><b>${money(c.saleVat,0)}</b></div><div><span>Yekun</span><b>${money(c.total,0)}</b></div>`}
+const SHN={teklif:'Təklif',muqavile:'Müqavilə',protokol:'Protokol',akt:'Akt',faktura:'Faktura',diger:'Sənəd'};
+const fLabel=f=>{const p=(f.parts||[]).filter((x,i,a)=>a.findIndex(y=>y.type===x.type)===i);return p.length>1?p.map(x=>SHN[x.type]).join(' + '):(DOCN[f.docType]||'Sənəd')+(f.number?' № '+f.number:'')};
+const fileRow=(f,k)=>`<div class="it">${f.kind==='img'?`<img class="th" src="/_blob/${esc(f.ids[0])}" alt="">`:`<span class="av" style="background:var(--blbg);color:var(--bl)">${I('doc')}</span>`}<span class="mid"><b>${esc(fLabel(f))}</b><small>${esc(f.name)}${f.ids.length>1?' · '+f.ids.length+' səhifə':''}${f.date?' · '+dmy(f.date):''}</small></span><a class="open" href="/_blob/${esc(f.ids[0])}" target="_blank" rel="noopener">Aç</a>${k>=0?`<button type="button" class="xb" data-act="rmf" data-x="${k}" aria-label="Faylı çıxar">${I('x')}</button>`:''}</div>`;
+function revHtml(){
+  const r=review,c=r.company||{},vok=/^\d{10}$/.test(c.voen||''),row=(l,v)=>v?`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`:'';
+  const its=(r.items||[]).slice(0,6).map(i=>`<div><span>${esc([i.brand,i.name].filter(Boolean).join(' '))} — ${esc(i.qty)} ${esc(i.unit||'ədəd')}</span><b>${money(num(i.price))}</b></div>`).join('');
+  return `<div class="rev"><div class="rh">${I('check')}<span>${r.applied?'Forma dolduruldu':'Oxundu'}: ${esc(fLabel({parts:r.parts,docType:r.docType,number:r.number}))}</span></div>${(r.pageMap||[]).length>1?`<p class="hint2" style="margin:0 0 6px">Səhifələr: ${esc(r.pageMap.map((t,i)=>(i+1)+'-'+(SHN[t]||'?')).join(', '))}</p>`:''}${r.parts.length>1?`<div class="its" style="margin:0 0 6px">${r.parts.map(p=>`<div><span>${esc(DOCN[p.type])}${p.number?' № '+esc(p.number):''}</span><b>${p.date?dmy(p.date):''}</b></div>`).join('')}</div>`:''}${r.applied?`<p class="hint2" style="margin:0 0 6px">Aşağıdakı xanalar sənəddən dolduruldu${r.itemsSet?', məhsullar da yazıldı':''}. Alış qiymətlərini özünüz yazın.</p>`:''}
+  <dl>${row('Şirkət',c.name)}${row('VÖEN',c.voen)}${row('Telefon',c.phone)}${REK.map(([k,t])=>row(t,c[k])).join('')}${row('Tarix',r.date?dmy(r.date):'')}${r.total?row('Yekun',money(num(r.total))):''}</dl>
+  ${its?`<div class="its"><b style="color:var(--mut);font-weight:600">Məhsullar (${r.items.length})</b>${its}</div>`:''}
+  ${r.applied&&r.items.length&&!r.itemsSet?'<button type="button" class="add" data-act="setitems">Formadakı məhsulları sənəddəkilərlə əvəz et</button>':''}${!r.items.length?'<p class="warn">Bu sənəddə məhsul cədvəli tapılmadı.</p>':''}${c.voen&&!vok?'<p class="warn">VÖEN 10 rəqəm olmalıdır — yoxlayın.</p>':''}${r.confidence==='low'?'<p class="warn">Sənəd tam aydın oxunmadı, rəqəmləri yoxlayın.</p>':''}${r.notes?`<p class="hint2" style="margin:8px 0 0">${esc(r.notes)}</p>`:''}
+  <div class="btns">${r.applied?`<button type="button" class="btn pri" data-act="norev">Tamam</button><button type="button" class="btn" data-act="undo">Geri qaytar</button>`:`<button type="button" class="btn pri" data-act="apply">Forma yaz</button><button type="button" class="btn" data-act="norev">Lazım deyil</button>`}</div></div>`;
+}
+function docGroup(){
+  const d=draft,fl=(d.files||[]).length?`<div class="flist">${d.files.map(fileRow).join('')}</div>`:'';
+  if(!(assets&&sample))return `<div class="grp"><h3>Sənədlər</h3><p class="hint2">PDF əlavə etmək və skan proqram claude.ai-də açılanda işləyir.</p>${fl}</div>`;
+  return `<div class="grp" style="box-shadow:none;padding:0;margin:0"><p class="hint2" style="margin:2px 0 8px">${d.id?'Sənəd yükləyin — məlumatlar özü oxunur.':'Alıcının sorğusunun, qiymət kağızının şəklini çəkin, faylını seçin və ya mesajı yapışdırın — alıcı, mallar və qiymətlər özü dolacaq.'}</p>
+  <button type="button" class="add" data-act="paste" style="margin:0 0 8px">${pasteOn?'Mətni bağla':'✎ Mətn yapışdır (WhatsApp, mail)'}</button>
+  ${pasteOn?`<textarea id="ptx" class="ptx" placeholder="Sorğu mətnini bura yapışdırın…">${esc(pasteTxt)}</textarea><button type="button" class="btn pri" style="width:100%;margin:8px 0" data-act="readtx">Oxu və doldur</button>`:''}
+  <div class="scan"><label class="sbtn">${I('doc')}PDF və ya fayl<small>${d.id?'müqavilə, faktura, akt…':'sorğu, qiymət siyahısı…'}</small><input type="file" data-up="file" accept="application/pdf,image/*" hidden></label><label class="sbtn">${I('cam')}Skan et<small>kamera ilə çək</small><input type="file" data-up="cam" accept="image/*" capture="environment" multiple hidden></label></div>
+  ${busy?`<div class="busy"><span class="spin"></span>${esc(busy)}</div>`:''}${review?revHtml():''}${fl}</div>`;
+}
+function payEd(d){
+  const sl=Object.keys(calc(d).sups),opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  const row=(p,k,side)=>`<div class="pc"><div class="n3"><label>Tarix<input type="date" data-p="${side}" data-x="${k}" data-k="date" value="${esc(p.date)}"></label><label>Məbləğ ₼<input data-p="${side}" data-x="${k}" data-k="amount" inputmode="decimal" value="${esc(p.amount)}" placeholder="0"></label><label>${side==='inv'?'Növ':'Növ'}<select data-p="${side}" data-x="${k}" data-k="${side==='inv'?'kind':'type'}">${side==='inv'?`<option value="avans" ${p.kind==='avans'?'selected':''}>Avans</option><option value="yekun" ${p.kind==='yekun'?'selected':''}>Yekun</option>`:Object.entries(PT).map(([v,t])=>`<option value="${v}" ${p.type===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+   <div class="t" style="margin-top:6px">${side==='inv'?`<input data-p="inv" data-x="${k}" data-k="no" value="${esc(p.no)}" placeholder="Qaimə №">`:`<select data-p="${side}" data-x="${k}" data-k="method">${opt(PM,p.method)}</select>${side==='out'?`<select data-p="out" data-x="${k}" data-k="supplier">${opt(sl.length?sl:[p.supplier||'—'],p.supplier)}</select>`:`<input data-p="in" data-x="${k}" data-k="note" value="${esc(p.note)}" placeholder="Qeyd">`}`}<button type="button" class="xb" data-act="rmp" data-p="${side}" data-x="${k}" aria-label="Sil">${I('x')}</button></div></div>`;
+  return `<div class="grp"><h3>Müştəridən ödənişlər (avans, qalıq)</h3>${(d.payIn||[]).map((p,k)=>row(p,k,'in')).join('')}<button type="button" class="add" data-act="addp" data-p="in">+ Ödəniş əlavə et</button><label class="fl"><span>Müştərinin ödəmə müddəti</span><input type="date" data-f="dueDate" value="${esc(d.dueDate||'')}"></label></div>
+  <div class="grp"><h3>Kəsilən qaimələr</h3>${(d.invoices||[]).map((p,k)=>row(p,k,'inv')).join('')}<button type="button" class="add" data-act="addp" data-p="inv">+ Qaimə əlavə et</button></div>
+  <div class="grp"><h3>Təchizatçılara ödənişlər</h3>${(d.payOut||[]).map((p,k)=>row(p,k,'out')).join('')}<button type="button" class="add" data-act="addp" data-p="out">+ Ödəniş əlavə et</button><label class="fl"><span>Bizim ödəmə müddətimiz</span><input type="date" data-f="supDue" value="${esc(d.supDue||'')}"></label></div>`;
+}
+const PA={in:'payIn',out:'payOut',inv:'invoices'};
+function prep(d){d.purchases=d.purchases||[];d.docs=d.docs||{};d.items=d.items||[];d.expenses=d.expenses||[];d.rek=d.rek||{};d.files=d.files||[];d.invoices=d.invoices||[];
+  if(!Array.isArray(d.payIn)||!d.payIn.length){d.payIn=num(d.paid)?[{date:d.date,amount:num(d.paid),type:'tam',method:'Köçürmə',note:''}]:[]}
+  if(!Array.isArray(d.payOut)||!d.payOut.length){d.payOut=num(d.supPaid)&&d.supplier?[{date:d.date,amount:num(d.supPaid),supplier:d.supplier,type:'tam',method:'Köçürmə',note:''}]:[]}
+  if(d.supplier)d.items.forEach(i=>{if(!i.supplier)i.supplier=d.supplier});d.supplier='';d.supPaid=0;return d}
+function newPay(side,d){const c=calc(d),t=today();if(side==='inv')return {date:t,no:'',amount:Math.round(c.uninv*100)/100||'',kind:d.invoices.length?'yekun':'avans'};
+  if(side==='in')return {date:t,amount:Math.round(c.debt*100)/100||'',type:d.payIn.length?'qalıq':'avans',method:'Köçürmə',note:''};
+  const sl=Object.entries(c.sups).find(([,x])=>x.debt>0.005)||Object.entries(c.sups)[0];return {date:t,amount:sl?Math.round(sl[1].debt*100)/100||'':'',supplier:sl?sl[0]:'',type:d.payOut.length?'qalıq':'avans',method:'Köçürmə',note:''}}
+function vForm(){
+  const d=draft,opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  const items=d.items.map((i,k)=>`<div class="pc"><div class="t"><input class="bin" data-i="${k}" data-k="brand" value="${esc(i.brand==='Digər'?'':i.brand)}" placeholder="Brend" list="bl" aria-label="Brend"><input data-i="${k}" data-k="name" value="${esc(i.name)}" placeholder="Model / məhsul adı" list="pl"><button type="button" class="xb" data-act="rmi" data-x="${k}" aria-label="Sil">${I('x')}</button></div>
+  <div class="n3"><label>Say<input data-i="${k}" data-k="qty" inputmode="decimal" value="${esc(i.qty)}"></label><label>Vahid<input data-i="${k}" data-k="unit" value="${esc(i.unit||'ədəd')}" list="ul"></label><label>Satış qiyməti ₼<input data-i="${k}" data-k="sell" inputmode="decimal" value="${esc(i.sell)}" placeholder="0"></label></div></div>`).join('');
+  const exps=d.expenses.map((e,k)=>`<div class="pc"><div class="etype">${EXP.map(t=>`<button type="button" class="${e.type===t?'on':''}" data-act="etype" data-x="${k}" data-t="${t}">${t}</button>`).join('')}</div>
+  <div class="t" style="margin-top:8px"><input data-e="${k}" data-k="amount" inputmode="decimal" value="${esc(e.amount)}" placeholder="Məbləğ ₼" style="max-width:40%"><input data-e="${k}" data-k="note" value="${esc(e.note)}" placeholder="Qeyd" style="font-weight:500"><button type="button" class="xb" data-act="rme" data-x="${k}" aria-label="Sil">${I('x')}</button></div></div>`).join('');
+  return `<div class="fbar"><button class="cx" data-act="cancel">Ləğv</button><h1>${d.id?'Düzəliş':'Yeni təklif'}</h1><button class="sv" data-act="save">Saxla</button></div>
+  <form class="fm" onsubmit="return false"><details class="grp" ${!d.id||d._scan||busy||review||pasteOn?'open':''}><summary>${I('cam')}&nbsp; ${d.id?'Sənəd yüklə / skan et':'Sorğudan və ya qiymət kağızından doldur'}</summary>${docGroup()}</details>
+  <div class="grp"><h3>Alıcı</h3><label class="fl"><span>Şirkət və ya şəxs</span><input data-f="customer" value="${esc(d.customer)}" placeholder="Şirkət və ya şəxs" list="cs"><datalist id="cs">${[...new Set([...customers.map(c=>c.name),...jobs.map(j=>j.customer)].filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+  <div class="two"><label class="fl"><span>Təklif №</span><input data-f="no" value="${esc(d.no)}"></label><label class="fl"><span>Tarix</span><input type="date" data-f="date" value="${esc(d.date)}"></label></div></div>
+  <div class="grp"><h3>Məhsullar</h3>${items}<button type="button" class="add" data-act="addi">+ Məhsul əlavə et</button>
+  
+<datalist id="sl">${supAgg().map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
+  <datalist id="pl">${prodAgg().map(p=>`<option value="${esc(p.name)}">${esc(p.brand)}</option>`).join('')}</datalist><datalist id="ul">${Object.keys(UN).map(u=>`<option value="${u}">`).join('')}</datalist><datalist id="bl">${allBrands().map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
+  <details class="grp more" ${d.id?'':''}><summary>${I('grid')}&nbsp; Əlavə məlumat: rekvizitlər, xərclər, ödənişlər, mərhələ</summary>
+  <h3>Alıcının rekvizitləri <small style="font-weight:500">(sənəd hazırlayanda da yazmaq olar)</small></h3><div class="two"><label class="fl"><span>VÖEN</span><input data-f="voen" value="${esc(d.voen)}" inputmode="numeric" placeholder="—"></label><label class="fl"><span>Telefon</span><input data-f="phone" value="${esc(d.phone)}" inputmode="tel" placeholder="—"></label></div>${REK.map(([k,t])=>`<label class="fl"><span>${t}</span><input data-r="${k}" value="${esc((d.rek||{})[k])}" placeholder="—"></label>`).join('')}
+  <h3>Xərclər</h3>${exps}<button type="button" class="add" data-act="adde">+ Xərc əlavə et (taksi, çatdırılma…)</button>
+  ${payEd(d)}
+  <div><h3>Vəziyyət və sənədlər</h3><label class="fl"><span>Mərhələ</span><select data-f="status">${SK.map(k=>`<option value="${k}" ${d.status===k?'selected':''}>${ST[k]}</option>`).join('')}</select></label>
+  ${Object.entries(DOCS).map(([k,t])=>`<label class="sw">${t} hazırdır<input type="checkbox" data-d="${k}" ${d.docs&&d.docs[k]?'checked':''}></label>`).join('')}
+  <label class="fl"><span>Qeyd</span><textarea data-f="note" placeholder="İstəyə görə">${esc(d.note)}</textarea></label></div></details>
+  <button type="button" class="btn pri" style="width:100%;min-height:56px;margin:4px 0 10px;font-size:16px" data-act="savegen">${I('doc')}${d.id?'Saxla və sənəd hazırla':'Saxla və təklif PDF-i hazırla'}</button>
+  <button type="button" class="btn" style="width:100%;margin:0 0 14px" data-act="save">Yalnız saxla</button>
+  <div class="live" id="live">${liveHtml(calc(d))}</div></form>`;
+}
+function donut(parts){
+  const sum=parts.reduce((a,p)=>a+p[1],0);if(sum<=0)return '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--soft)" stroke-width="16"/></svg>';
+  const C=2*Math.PI*46;let off=0;
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="Pulun bölgüsü"><g transform="rotate(-90 60 60)">${parts.map(p=>{const l=p[1]/sum*C,s=`<circle cx="60" cy="60" r="46" fill="none" stroke="${p[2]}" stroke-width="16" stroke-dasharray="${l.toFixed(2)} ${(C-l).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=l;return s}).join('')}</g><text x="60" y="56" text-anchor="middle" font-size="10" fill="var(--mut)">Satış</text><text x="60" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${money(sum,0).replace(' ₼','')}</text></svg>`;
+}
+function vReport(){
+  const mj=monthJobs(month),s=total(mj),pend=jobs.filter(j=>j.status==='teklif'&&String(j.date).startsWith(month)),gs=gxSum(month),net=s.net-gs;
+  const byG={};gxMonth(month).forEach(e=>byG[e.cat]=(byG[e.cat]||0)+num(e.amount));
+  const parts=[['Alış',s.buy,'#7b5cff'],['Təklif xərcləri',s.exp,'#ff7a1a'],['Mənfəət vergisi',s.ptax,'#e0453a'],['Ümumi xərclər',gs,'#c2479a'],['Xalis qazanc',Math.max(0,net),'#10a05c']];
+  const byT={};mj.forEach(j=>(j.expenses||[]).forEach(e=>byT[e.type]=(byT[e.type]||0)+num(e.amount)));
+  const byB={};mj.forEach(j=>(j.items||[]).forEach(i=>byB[i.brand]=(byB[i.brand]||0)+num(i.qty)*num(i.sell)));const bm=Math.max(1,...Object.values(byB));
+  return `<div class="bar"><h1>Hesabat</h1></div>
+  <div class="mon"><button class="rb" data-act="pm" aria-label="Əvvəlki ay">${I('back')}</button><b>${mName(month)}</b><button class="rb" data-act="nm" aria-label="Növbəti ay">${I('next')}</button></div>${note()}
+  <div class="sec"><div class="card"><div class="big"><span style="color:var(--mut)">Ayın xalis qazancı</span><b style="color:${net>=0?'var(--grn)':'var(--red)'}">${money(net)}</b></div>
+  <div class="row2" style="margin-top:10px"><span>Təkliflərdən qazanc</span><b>${money(s.net)}</b></div><div class="row2" style="margin-top:6px"><span>Ümumi xərclər</span><b>−${money(gs).replace('−','')}</b></div>
+  <div class="donut" style="margin-top:12px">${donut(parts)}<div class="leg">${parts.map(p=>`<div><i style="background:${p[2]}"></i><span>${p[0]}<b>${money(p[1])}</b></span></div>`).join('')}</div></div></div></div>
+  <div class="sec"><div class="sh"><h2>Vergilər</h2></div><div class="tiles">${tile('tax','c-bl','Satışda ƏDV',s.saleVat)}${tile('tax','c-pu','Alışda ƏDV (əvəzləşir)',s.buyVat)}${tile('coin','c-gr','Ödəniləcək ƏDV',s.vatPay)}${tile('coin','c-or','Mənfəət vergisi',s.ptax)}</div>
+  <p style="color:var(--mut);font-size:13px;margin:10px 4px 0">Rəqəmlər nəzarət üçündür; rəsmi bəyannaməni mühasib təsdiqləyir.</p></div>
+  <div class="sec"><div class="sh"><h2>Ümumi xərclər</h2><b>${money(gs)}</b></div>${Object.keys(byG).length?`<div class="list">${Object.entries(byG).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="it" style="cursor:default"><span class="av" style="background:var(--soft);color:var(--ink)">${I(GIC[k]||'wallet')}</span><span class="mid"><b>${esc(k)}</b></span><span class="rt"><b>${money(v)}</b></span></div>`).join('')}</div><details class="grp" style="margin-top:8px"><summary>Hamısına bax (${gxMonth(month).length})</summary>${gxList(month)}</details>`:'<div class="empty">Bu ay ümumi xərc yoxdur</div>'}<button class="add" data-act="gxnew" style="margin-top:8px">+ Ümumi xərc yaz</button></div>
+  <div class="sec"><div class="sh"><h2>Təklif üzrə xərclər</h2><b>${money(s.exp)}</b></div>${Object.keys(byT).length?`<div class="list">${Object.entries(byT).map(([k,v])=>`<div class="it" style="cursor:default"><span class="av" style="background:var(--orgbg);color:var(--org)">${I(EIC[k]||'wallet')}</span><span class="mid"><b>${esc(k)}</b></span><span class="rt"><b>${money(v)}</b></span></div>`).join('')}</div>`:'<div class="empty">Bu ay xərc yoxdur</div>'}</div>
+  <div class="sec"><div class="sh"><h2>Brend üzrə satış</h2></div>${Object.keys(byB).length?`<div class="card bars">${Object.entries(byB).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><div class="bl"><span>${esc(k)}</span><b>${money(v,0)}</b></div><div class="bt"><i style="width:${(v/bm*100).toFixed(1)}%"></i></div></div>`).join('')}</div>`:'<div class="empty">Bu ay satış yoxdur</div>'}</div>
+  <div class="sec"><div class="sh"><h2>Bu ayın işləri</h2><span class="pill">${mj.length}</span></div>${rows(mj,'Bu ay satış olmayıb')}
+  ${mj.some(j=>!calc(j).hasBuy)?`<p class="warn" style="margin:10px 4px 0">${mj.filter(j=>!calc(j).hasBuy).length} işdə alış qaiməsi yazılmayıb — qazanc onlarda artıq görünür.</p>`:''}
+  ${pend.length?`<p style="color:var(--mut);font-size:13px;margin:10px 4px 0">Bu ay verilmiş ${pend.length} təklif hələ təsdiqlənmədiyi üçün hesabata daxil deyil.</p>`:''}</div>
+  <div class="sec"><div class="btns">${downloads?`<button class="btn pri" data-act="csv">${I('dl')}Excel-ə yüklə</button>`:''}<button class="btn" data-act="copy">${I('copy')}Mühasibə kopyala</button></div>
+  <details class="set"><summary>Vergi faizləri</summary><div class="grp"><div class="two"><label class="fl"><span>ƏDV %</span><input id="sv" inputmode="decimal" value="${esc(settings.vat)}"></label><label class="fl"><span>Mənfəət vergisi %</span><input id="stx" inputmode="decimal" value="${esc(settings.tax)}"></label></div></div><button class="btn" style="width:100%" data-act="saveSet">Saxla</button></details></div>`;
+}
+const lc=x=>String(x||'').trim().toLocaleLowerCase('az');
+const bar=(t,back,extra='')=>`<div class="bar">${back?`<button class="rb" data-go="${back}" aria-label="Geri">${I('back')}</button>`:''}<h1>${t}</h1>${extra}</div>`;
+const sbox=(id,ph)=>`<label class="srch">${I('search')}<input id="${id}" type="search" placeholder="${ph}" value="${esc(SQ[id])}" aria-label="Axtar"></label>`;
+const secBtn=(v,ic,t,c)=>`<button data-go="${v}"><span class="ic ${c}">${I(ic)}</span>${t}</button>`;
+const hit=(arr,qq)=>{if(!qq)return true;const h=lc(arr.join(' '));return lc(qq).split(/\s+/).every(w=>h.includes(w))};
+const ftypes=f=>[...new Set([f.docType,...(f.parts||[]).map(p=>p.type)].filter(t=>t&&t!=='diger'))];
+function docsF(){const o=[];jobs.forEach(j=>(j.files||[]).forEach(f=>o.push({f,j})));return o.filter(({f,j})=>(dfil==='all'||ftypes(f).includes(dfil))&&hit([j.customer,j.no,f.number,f.name,fLabel(f)],SQ.dq)).sort((a,b)=>String(b.f.addedAt||b.j.date).localeCompare(String(a.f.addedAt||a.j.date)))}
+const docList=l=>l.length?`<div class="list" style="padding:0 14px">${l.map(({f,j})=>`<div class="it">${f.kind==='img'?`<img class="th" src="/_blob/${esc(f.ids[0])}" alt="">`:`<span class="av" style="background:var(--blbg);color:var(--bl)">${I('doc')}</span>`}<button class="mid lnk" data-open="${esc(j.id)}"><b>${esc(fLabel(f))}</b><small>${esc(j.customer||'—')} · ${dmy(f.date||j.date)}</small></button><a class="open" href="/_blob/${esc(f.ids[0])}" target="_blank" rel="noopener">Aç</a></div>`).join('')}</div>`:'<div class="empty">Sənəd tapılmadı. Sənədlər iş yaradanda "Sənəd əlavə et" ilə yüklənir.</div>';
+function vDocs(){const ch=[['all','Hamısı'],['teklif','Təklif'],['muqavile','Müqavilə'],['protokol','Protokol'],['akt','Akt'],['faktura','Faktura']];
+  return bar('Sənədlər')+`<div class="sec" style="margin:4px 0 12px"><button class="btn pri" style="width:100%;min-height:56px;font-size:17px" data-act="hub">${I('plus')}Sənəd hazırla</button></div>`+sbox('dq','Şirkət, sənəd №…')+`<div class="chips">${ch.map(([k,t])=>`<button class="chip ${dfil===k?'on':''}" data-dfil="${k}">${t}</button>`).join('')}</div>${note()}<div class="sec" id="dres" style="margin-top:14px">${docList(docsF())}</div>`}
+function agg(recs,key,field){
+  const m=new Map();recs.forEach(c=>m.set(lc(c.name),{name:c.name,voen:c.voen||'',phone:c.phone||'',rek:{...(c.rek||{})},note:c.note||'',jobs:[]}));
+  jobs.forEach(j=>{const n=j[field];if(!n)return;const k=lc(n);if(!m.has(k))m.set(k,{name:n,voen:'',phone:'',rek:{},note:'',jobs:[]});const c=m.get(k);c.jobs.push(j);
+    if(field==='customer'){if(!c.voen&&j.voen)c.voen=j.voen;if(!c.phone&&j.phone)c.phone=j.phone;REK.forEach(([r])=>{if(!c.rek[r]&&j.rek&&j.rek[r])c.rek[r]=j.rek[r]})}});
+  return [...m.values()].map(c=>{let a=0,d=0;c.jobs.forEach(j=>{if(!sold(j))return;const x=calc(j);if(field==='customer'){a+=x.total;d+=x.debt}else{a+=x.supTotal;d+=x.supDebt}});return {...c,amt:a,debt:d}}).sort((x,y)=>y.amt-x.amt||x.name.localeCompare(y.name));
+}
+const custAgg=()=>agg(customers,'c','customer');
+function supAgg(){const m=new Map(),G=(n)=>{const k=lc(n);if(!m.has(k))m.set(k,{name:n,voen:'',phone:'',rek:{},note:'',jobs:[],amt:0,debt:0,paid:0});return m.get(k)};
+  suppliers.forEach(c=>{const r=G(c.name);r.voen=c.voen||'';r.phone=c.phone||'';r.rek={...(c.rek||{})}});
+  jobs.forEach(j=>{const c=calc(j);for(const n in c.sups){const r=G(n);r.jobs.push(j);if(sold(j)){r.amt+=c.sups[n].tot;r.debt+=c.sups[n].debt;r.paid+=c.sups[n].paid}}});
+  return [...m.values()].sort((x,y)=>y.debt-x.debt||y.amt-x.amt)}
+const custsF=()=>custAgg().filter(c=>hit([c.name,c.voen,c.phone],SQ.cq)),supsF=()=>supAgg().filter(c=>hit([c.name,c.voen,c.phone],SQ.sq));
+const pRow=(c,attr,lbl)=>`<button class="it" ${attr}="${esc(c.name)}">${av(c.name)}<span class="mid"><b>${esc(c.name)}</b><small>${c.jobs.length} iş${c.voen?' · VÖEN '+esc(c.voen):''}</small></span><span class="rt"><b>${money(c.amt,0)}</b>${c.debt>0.005?`<span class="pill p-debt">${lbl} ${money(c.debt)}</span>`:c.jobs.length?'<span class="pill p-ok">Borc yoxdur</span>':''}</span></button>`;
+const custList=l=>l.length?`<div class="list">${l.map(c=>pRow(c,'data-cust','Borc')).join('')}</div>`:'<div class="empty">Müştəri tapılmadı</div>';
+const supList=l=>l.length?`<div class="list">${l.map(c=>pRow(c,'data-sup','Borcumuz')).join('')}</div>`:'<div class="empty">Təchizatçı yoxdur. İşdə "Təchizatçı" xanasını doldurduqda və ya yuxarıdan əlavə etdikdə burada görünəcək.</div>';
+function vCusts(){const a=custAgg();return bar('Müştərilər','more')+`<div class="sec" style="margin-top:6px"><div class="tiles">${tile('users','c-pu','Müştəri sayı',0).replace(/<b>.*<\/b>/,`<b>${a.length}</b>`)}${tile('coin','c-or','Ümumi alacaq',a.reduce((s,c)=>s+c.debt,0))}</div></div><div style="height:10px"></div>`+sbox('cq','Ad, VÖEN, telefon…')+`<div class="sec" id="cres" style="margin-top:14px">${custList(custsF())}</div>`}
+function rekCard(c,act){const r=REK.filter(([k])=>c.rek&&c.rek[k]);if(!c.voen&&!c.phone&&!r.length)return '<div class="empty">Rekvizit yoxdur. Sənəd skan edəndə özü dolacaq.</div>';
+  return `<div class="card" style="padding:6px 16px"><dl class="rk2">${c.voen?`<div><dt>VÖEN</dt><dd>${esc(c.voen)}</dd></div>`:''}${c.phone?`<div><dt>Telefon</dt><dd>${esc(c.phone)}</dd></div>`:''}${r.map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(c.rek[k])}</dd></div>`).join('')}</dl></div>`}
+function pHead(c,back,l1,l2,acts){return `<div class="dh"><div class="row"><button class="rb" data-go="${back}" aria-label="Geri">${I('back')}</button><span style="flex:1"></span></div><div class="who">${av(c.name)}<div><h1>${esc(c.name)}</h1><small>${c.jobs.length} iş${c.voen?' · VÖEN '+esc(c.voen):''}</small></div></div>
+  <div class="hstat"><div><small style="opacity:.8">${l1}</small><div style="font-size:22px;font-weight:800">${money(c.amt)}</div></div><div><small style="opacity:.8">${l2}</small><div style="font-size:22px;font-weight:800">${money(c.debt)}</div></div></div></div><div class="acts">${acts}</div>`}
+function vCust(){const c=custAgg().find(x=>lc(x.name)===lc(curC));if(!c)return vCusts();
+  return pHead(c,'custs','Ümumi satış','Qalıq borc',`<button data-act="newfor"><span class="ic">${I('plus')}</span>Yeni iş</button><button data-act="cpent" data-x="c"><span class="ic">${I('copy')}</span>Rekvizit</button><button data-act="custdocs"><span class="ic">${I('doc')}</span>Sənədlər</button>`)+
+  `<div class="sec" style="margin-top:0"><div class="sh"><h2>Rekvizitlər</h2></div>${rekCard(c)}</div><div class="sec"><div class="sh"><h2>İşlər</h2></div>${rows(sortJ(c.jobs))}</div>`}
+function vSups(){const a=supAgg();return bar('Təchizatçılar','more')+`<div class="sec" style="margin-top:6px"><div class="tiles">${tile('truck','c-or','Təchizatçılara borcumuz',a.reduce((s,c)=>s+c.debt,0))}${tile('box','c-pu','Ümumi alış',a.reduce((s,c)=>s+c.amt,0))}</div>
+  <details class="grp" style="margin-top:12px"><summary>${I('plus')}&nbsp; Yeni təchizatçı əlavə et</summary><label class="fl"><span>Ad</span><input id="ns" placeholder="Firma adı"></label><div class="two"><label class="fl"><span>VÖEN</span><input id="nv" inputmode="numeric" placeholder="—"></label><label class="fl"><span>Telefon</span><input id="nph" inputmode="tel" placeholder="—"></label></div><button class="btn pri" style="width:100%;margin:8px 0 10px" data-act="addsup">Saxla</button></details></div>`+sbox('sq','Ad, VÖEN…')+`<div class="sec" id="sres" style="margin-top:14px">${supList(supsF())}</div>`}
+function vSup(){const c=supAgg().find(x=>lc(x.name)===lc(curS));if(!c)return vSups();
+  return pHead(c,'sups','Ümumi alış (ƏDV ilə)','Borcumuz',`<button data-act="cpent" data-x="s"><span class="ic">${I('copy')}</span>Rekvizit</button><button data-go="sups"><span class="ic">${I('truck')}</span>Hamısı</button><button data-act="new"><span class="ic">${I('plus')}</span>Yeni iş</button>`)+
+  `<div class="sec" style="margin-top:0"><div class="sh"><h2>Rekvizitlər</h2></div>${rekCard(c)}</div><div class="sec"><div class="sh"><h2>Bu təchizatçıdan alınan işlər</h2></div>${rows(sortJ(c.jobs),'Hələ iş yoxdur')}</div>`}
+function prodAgg(){const m=new Map();sortJ(jobs).reverse().forEach(j=>(j.items||[]).forEach(i=>{if(!i.name)return;const k=lc(i.brand+' '+i.name);let p=m.get(k);if(!p){p={brand:i.brand,name:i.name,qty:0,h:[],lastBuy:0,lastSell:0,last:''};m.set(k,p)}
+  p.h.unshift({j,qty:num(i.qty),buy:num(i.buy),sell:num(i.sell)});if(sold(j))p.qty+=num(i.qty);if(num(i.buy))p.lastBuy=num(i.buy);if(num(i.sell))p.lastSell=num(i.sell);if(supOf(j,i))p.lastSup=supOf(j,i);p.last=j.date}));return [...m.values()].sort((a,b)=>String(b.last).localeCompare(String(a.last)))}
+const prodsF=()=>prodAgg().filter(p=>hit([p.brand,p.name],SQ.pq));
+const prodList=l=>l.length?`<div class="list">${l.map(p=>`<details class="pd"><summary class="it">${av(p.brand)}<span class="mid"><b>${p.brand==='Digər'?'':esc(p.brand)+' '}${esc(p.name)}</b><small>${p.qty} əd satılıb · alış ${money(p.lastBuy,0)}</small></span><span class="rt"><b>${money(p.lastSell,0)}</b><small>son satış</small></span></summary>
+  <div style="padding:0 14px 10px">${p.h.map(x=>`<button class="it lnk" data-open="${esc(x.j.id)}" style="padding:8px 0"><span class="mid"><b style="font-size:14px">${esc(x.j.customer||'—')}</b><small>${dmy(x.j.date)} · ${esc(ST[x.j.status]||'')}</small></span><span class="rt"><b style="font-size:14px">${x.qty} × ${money(x.sell,0)}</b><small>alış ${money(x.buy,0)}</small></span></button>`).join('')}</div></details>`).join('')}</div>`:'<div class="empty">Məhsul yoxdur. İşlərə əlavə etdiyiniz məhsullar burada toplanır.</div>';
+function vProds(){return bar('Məhsullar','more')+sbox('pq','Brend, model…')+`<p class="hint2" style="margin:10px 20px 0">Yeni işdə modeli yazanda son alış və satış qiyməti özü dolur.</p><div class="sec" id="pres" style="margin-top:10px">${prodList(prodsF())}</div>`}
+function vMore(){const T=(v,ic,c,t,sub)=>`<button class="tile mt" data-go="${v}"><div class="ic ${c}">${I(ic)}</div><b style="font-size:16px">${t}</b><span>${sub}</span></button>`;
+  return bar('Bölmələr')+`<div class="sec" style="margin-top:8px"><div class="tiles">${T('custs','users','c-pu','Müştərilər',custAgg().length+' şirkət')}${T('prods','tag','c-gr','Məhsullar',prodAgg().length+' model')}${T('sups','truck','c-or','Təchizatçılar',supAgg().length+' firma')}${T('docs','doc','c-bl','Sənədlər',jobs.reduce((s,j)=>s+(j.files||[]).length,0)+' fayl')}${T('report','chart','c-bl','Hesabat','ay sonu, vergilər')}${T('list','search','c-pu','Axtarış','bütün işlər')}${T('backup','dl','c-gr','Ehtiyat nüsxə',settings.lastBackup?'son: '+dmy(settings.lastBackup):'hələ yoxdur')}</div></div>`}
+const LIVE={q:['res',()=>rows(jobs.filter(match),'Heç nə tapılmadı')],dq:['dres',()=>docList(docsF())],cq:['cres',()=>custList(custsF())],pq:['pres',()=>prodList(prodsF())],sq:['sres',()=>supList(supsF())]};
+/* ===== Sənəd generatoru ===== */
+const SELLER={full:'Seyidov Emil Mübariz oğlu',short:'Seyidov Emil',voen:'1102783292',bank:'Rabitəbank ASC, Sahil filialı',kod:'507280',bankVoen:'9900001061',mh:'AZ61NABZ01350100000000006944',swift:'RBTAAZ22',iban:'AZ84RBTA10410400170944302772'};
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+let libP=null,xlsP=null;
+function loadLibs(){return libP||(libP=(async()=>{await loadScript(CDN+'html2canvas/1.4.1/html2canvas.min.js');await loadScript(CDN+'jspdf/2.5.1/jspdf.umd.min.js')})().catch(e=>{libP=null;throw e}))}
+function loadXlsx(){return xlsP||(xlsP=loadScript(CDN+'xlsx/0.18.5/xlsx.full.min.js').catch(e=>{xlsP=null;throw e}))}
+const m2=n=>(Math.round(num(n)*100)/100).toFixed(2);
+const m2c=n=>m2(n).replace('.',',');
+const mSp=n=>{const[a,b]=m2(n).split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+b};
+const AYF=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+const dParts=d=>{const[y,m,dd]=String(d||today()).split('-');return{y,m:+m,d:+dd}};
+const dQ=d=>{const p=dParts(d);return `“${p.d}” ${AYF[p.m-1]} ${p.y}-ci il`};
+const dL=d=>{const p=dParts(d);return `${p.d} ${AYF[p.m-1]} ${p.y}-ci il`};
+const dLow=d=>{const p=dParts(d);return `${p.d} ${AYF[p.m-1].toLocaleLowerCase('az')} ${p.y}-ci il`};
+function words(n){
+  const O=['','bir','iki','üç','dörd','beş','altı','yeddi','səkkiz','doqquz'],T=['','on','iyirmi','otuz','qırx','əlli','altmış','yetmiş','səksən','doxsan'];
+  const h3=x=>{const a=Math.floor(x/100),b=Math.floor(x%100/10),c=x%10,r=[];if(a)r.push((a>1?O[a]+' ':'')+'yüz');if(b)r.push(T[b]);if(c)r.push(O[c]);return r.join(' ')};
+  if(n===0)return 'sıfır';const r=[],mi=Math.floor(n/1e6),th=Math.floor(n%1e6/1000),re=n%1000;
+  if(mi)r.push(h3(mi)+' milyon');if(th)r.push((th===1?'':h3(th)+' ')+'min');if(re)r.push(h3(re));return r.join(' ');
+}
+function amountWords(v){const t=Math.round(num(v)*100),man=Math.floor(t/100),q=t%100,w=words(man);return w.charAt(0).toLocaleUpperCase('az')+w.slice(1)+' manat, '+String(q).padStart(2,'0')+' qəpik'}
+function orgName(n){n=String(n||'').trim();const m=n.match(/^(.*?)[\s,]+(MMC|QSC|ASC|LLC|QSC\.|MMC\.)$/i);return m?`“${m[1].replace(/^["“”«»]+|["“”«»]+$/g,'')}” ${m[2].toUpperCase().replace('.','')}`:n}
+const dirShort=d=>String(d||'').split(/\s+/).slice(0,2).join(' ');
+const E=s=>esc(s==null?'':s);
+
+/* ---- şablonlar (blok siyahısı) ---- */
+function itemsRows(j){return (j.items||[]).filter(i=>i.name||num(i.sell))}
+const dn=i=>i.docName||fullName(i);
+const fullName=i=>((i.brand&&i.brand!=='Digər'&&!lc(i.name).includes(lc(i.brand))?i.brand+' ':'')+i.name);
+function tQuote(j,o){
+  const it=itemsRows(j),c=calc(j),bit=new Date(new Date(o.date).getTime()+o.days*864e5).toISOString().slice(0,10);
+  const terms=[['Çatdırılma','Ölkədaxili pulsuz. Bakı daxilində 1–2 iş günü, bölgələrə 2–4 iş günü.'],['Stok','Bütün məhsullar anbarda mövcuddur.'],['Ödəniş',o.payTerm||'Bank köçürməsi. 50% avans, 50% çatdırılmadan əvvəl. (razılaşmaya əsasən dəyişə bilər)'],['Zəmanət','Məhsul növündən asılı olaraq 12–24 ay. Bütün məhsullar holoqramlı və orijinaldır.'],['Quraşdırma','İstəyə görə quraşdırma və işə salma xidməti ayrıca qiymətləndirilir.'],['Qiymətlər','Təklifin qüvvədə olma müddəti ərzində etibarlıdır. Valyuta məzənnəsi dəyişərsə yenilənə bilər.']];
+  const B=[];
+  B.push(`<div class="qhd"><div class="qbar"><svg viewBox="0 0 100 100" width="75" height="75"><g fill="#fff"><polygon points="8,92 92,92 92,40 80,28 80,80 20,80 20,20 60,20 48,8 8,8"/><polygon points="20,70 20,52 70,2 84,2"/><polygon points="36,80 54,80 98,34 98,16"/></g></svg><div class="qn"><b>NetaGroup MMC</b><span>Su nasosları, hidroforlar və su təmizləmə sistemləri</span><span>netagroup.az  |  netagroup.az@gmail.com  |  +994 51 390 15 63</span></div><div class="qr"><b>TİCARƏT TƏKLİFİ</b><span>Ünvan: Əhməd Rəcəbli 219, Bakı</span><span>İş saatları: 09:00 – 21:00</span></div></div><div class="qacc"></div></div>`);
+  B.push(`<table class="qinfo">${[['Təklif №:',j.no],['Tarix:',dmy(o.date)],['Qüvvədə olma:',`${o.days} gün (${dmy(bit)}-dək)`],['Alıcı:',j.customer],['Hazırladı:','Emil Seyidov']].map(([a,b])=>`<tr><th>${a}</th><td>${E(b)}</td></tr>`).join('')}</table>`);
+  B.push(`<div class="qmv"><b>Mövzu: ${E(o.subject||'Qiymət təklifi')}</b><p>Sorğunuz əsasında aşağıdakı məhsulları təklif edirik. Qiymətlər AZN-lə, ƏDV-siz göstərilib; yekun məbləğə 18% ƏDV əlavə olunub.</p></div>`);
+  const cols='<colgroup><col style="width:6%"><col style="width:40%"><col style="width:12%"><col style="width:9%"><col style="width:7%"><col style="width:13%"><col style="width:13%"></colgroup>';
+  B.push(`<table class="qt">${cols}<tr class="qth"><th>№</th><th>Məhsul / model</th><th>Brend</th><th>Vahid</th><th>Say</th><th>Qiymət<br>(ƏDV-siz)</th><th>Məbləğ<br>(ƏDV-siz)</th></tr></table>`);
+  it.forEach((i,k)=>B.push(`<table class="qt">${cols}<tr><td class="c">${k+1}</td><td class="nm">${E(fullName(i))}</td><td class="c">${E(i.brand&&i.brand!=='Digər'?i.brand:'—')}</td><td class="c">${E(i.unit||'ədəd')}</td><td class="c">${E(i.qty)}</td><td class="r">${mSp(i.sell)}</td><td class="r">${mSp(num(i.qty)*num(i.sell))}</td></tr></table>`));
+  B.push(`<div class="qtot"><div><span>Cəmi (ƏDV-siz):</span><span>${mSp(c.sale)} AZN</span></div><div><span>ƏDV (18%):</span><span>${mSp(c.saleVat)} AZN</span></div><div class="y"><span>YEKUN MƏBLƏĞ:</span><span>${mSp(c.total)} AZN</span></div></div>`);
+  B.push(`<div class="qterms"><h4>ŞƏRTLƏR</h4>${terms.map(([a,b])=>`<div><b>${a}</b><span>${E(b)}</span></div>`).join('')}</div>`);
+  B.push(`<div class="qfoot"><div class="qrek"><b>Rekvizitlər</b><span>Hesabın sahibi: Seyidov Emil Mübariz</span><span>VÖEN: ${SELLER.voen}</span><span>Bank: Rabitəbank ASC | Kod: ${SELLER.kod}</span><span>Müxbir hesab: ${SELLER.mh}</span><span>S.W.I.F.T.: ${SELLER.swift}</span><span>IBAN: ${SELLER.iban}</span></div><div class="qsig"><b>Hörmətlə,</b><i></i><span>Emil Seyidov</span><span>NetaGroup</span><span>Tel: +994 51 390 15 63</span><span style="margin-top:10px">M.Y.</span></div></div>`);
+  return B;
+}
+function buyerBox(j){const r=j.rek||{};return `<div>${E(orgName(j.customer))}</div><div>VÖEN: ${E(j.voen)}</div><div><b>Bank Rekvizitləri/Bank Details:</b></div><div>${E(r.bank)}</div><div>Kod: ${E(r.bankCode)}</div><div>VÖEN: ${E(r.bankVoen)}</div><div>M.H.:${E(r.corrAccount)}</div><div>SWİFT:${E(r.swift)}</div><div>İBAN: ${E(r.account)}</div>`}
+function tFaktura(j,o){
+  const it=itemsRows(j),c=calc(j),B=[];
+  B.push(`<h1 class="dt" style="margin-top:20px">HESAB-FAKTURA/INVOICE</h1>`);
+  B.push(`<table class="nbox"><tr><td>№ ${E(o.invNo)}</td></tr><tr><td>Tarix: ${dmy(o.date)}</td></tr><tr><td>&nbsp;</td></tr></table>`);
+  B.push(`<div class="parties"><div class="pbox"><div class="ph">SATICI</div><div>Fiziki şəxs: ${SELLER.full}</div><div>VÖEN:${SELLER.voen}</div><div><b>Bank Rekvizitləri/Bank Details:</b></div><div>${SELLER.bank}</div><div>Kod: ${SELLER.kod}</div><div>VÖEN: ${SELLER.bankVoen}</div><div>M.H.:${SELLER.mh}</div><div>SWİFT:${SELLER.swift}</div><div>İBAN: ${SELLER.iban}</div></div><div class="pbox"><div class="ph">ALICI</div>${buyerBox(j)}</div></div>`);
+  const cols='<colgroup><col style="width:5%"><col style="width:44%"><col style="width:10%"><col style="width:10%"><col style="width:12%"><col style="width:19%"></colgroup>';
+  B.push(`<table class="ft" style="margin-top:60px">${cols}<tr class="fh"><th>№</th><th>Malın (işin, xidmətin) adı</th><th>Vahidi</th><th>Miqdarı</th><th>Qiyməti</th><th>Məbləğ</th></tr></table>`);
+  it.forEach((i,k)=>B.push(`<table class="ft">${cols}<tr><td class="c">${k+1}</td><td>${E(dn(i))}</td><td class="c">${E(i.unit||'ədəd')}</td><td class="c">${E(i.qty)}</td><td class="r">${m2c(i.sell)}</td><td class="r">${m2c(num(i.qty)*num(i.sell))}</td></tr></table>`));
+  B.push(`<table class="ft">${cols}<tr><td></td><td><b>Cəmi əsas:</b></td><td></td><td></td><td></td><td class="r"><b>${m2c(c.sale)}</b></td></tr><tr><td></td><td><b>ƏDV ${num(settings.vat)}%</b></td><td></td><td></td><td></td><td class="r"><b>${m2c(c.saleVat)}</b></td></tr><tr><td></td><td><b>YEKUN : Ödəniləcək məbləğ</b></td><td></td><td></td><td></td><td class="r"><b>${m2c(c.total)}</b></td></tr><tr><td colspan="5"><i style="font-size:11px">Əlavə qeyd:</i></td><td></td></tr></table>`);
+  B.push(`<p style="margin-top:22px"><b>Ödəniləcək məbləğ: ${amountWords(c.total)}</b></p>`);
+  B.push(`<div class="sig1"><b>FİZİKİ ŞƏXS</b><span class="ln"></span><span>E.M.Seyidov</span></div>`);
+  return B;
+}
+function goodsTable(j,cls){const it=itemsRows(j),c=calc(j),cols='<colgroup><col style="width:6%"><col style="width:36%"><col style="width:11%"><col style="width:12%"><col style="width:15%"><col style="width:20%"></colgroup>';
+  const B=[`<table class="gt ${cls||''}">${cols}<tr class="gh"><th>№</th><th>Malın adı</th><th>Ölçü vahidi</th><th>Malın miqdarı</th><th>Qiymət</th><th>Məbləğ</th></tr></table>`];
+  it.forEach((i,k)=>B.push(`<table class="gt ${cls||''}">${cols}<tr><td class="c"><b>${k+1}</b></td><td class="c"><b>${E(dn(i))}</b></td><td class="c"><b>${E(i.unit||'ədəd')}</b></td><td class="c"><b>${E(i.qty)}</b></td><td class="c"><b>${m2(i.sell)}</b></td><td class="r"><b>${m2(num(i.qty)*num(i.sell))}</b></td></tr></table>`));
+  B.push(`<table class="gt ${cls||''}">${cols}<tr><td></td><td class="c"><b>Əsas məbləği</b></td><td></td><td></td><td></td><td class="r"><b>${m2(c.sale)}</b></td></tr><tr><td></td><td class="c"><b>ƏDV məbləği</b></td><td></td><td></td><td></td><td class="r"><b>${m2(c.saleVat)}</b></td></tr><tr><td></td><td class="c"><b>Yekun məbləğ</b></td><td></td><td></td><td></td><td class="r"><b>${m2(c.total)}</b></td></tr></table>`);
+  return B}
+function tAkt(j,o){
+  const r=j.rek||{},B=[];
+  B.push(`<div class="two2"><div class="c"><b>Təsdiq edirəm</b><br><br><b>${SELLER.full}</b><br><span class="ln" style="width:180px"></span> <b>Emil Seyidov</b><br><br>(m.y)</div><div class="c"><b>Təsdiq edirəm</b><br><b>${E(orgName(j.customer))}</b><br><br>Direktor:<br><span class="ln" style="width:150px"></span> <b>${E(dirShort(r.director))}</b><br><br>(m.y)</div></div>`);
+  B.push(`<p class="c" style="margin-top:18px"><b>${dQ(o.date)} tarixli № ${E(o.conNo)} saylı müqaviləyə</b><br>müqavilə əsasında görülmüş xidmətlərin (alınmış malların, yerinə yetirilmiş işlərin)</p>`);
+  B.push(`<h1 class="dt" style="margin:22px 0 14px">TƏHVİL-TƏSLİM AKTI</h1><div class="cityrow"><span>Bakı şəhəri</span><span>${dQ(o.date)}</span></div>`);
+  B.push(`<p class="j" style="line-height:1.9;margin-top:18px">Biz, aşağıda imza edənlər, <b>${E(orgName(j.customer))} -nin</b> nümayəndəsi və <b>Fiziki şəxs Seyidov Emilin</b> nümayəndəsi bu aktı tərtib edirik ondan ötrü ki, tərəflər arasında imzalanmış müqavilə əsasında Seyidov Emil tərəfindən aşağıdakı xidmətlər (mallar, işlər) müqavilə şərtlərinə uyğun olaraq təhvil verilmişdir:</p>`);
+  B.push(...goodsTable(j,'gbig'));
+  B.push(`<p>Akt 2 (iki) nüsxədən ibarətdir və tərəflərin hər birindən aktın 1 (bir) nüsxəsi saxlanılır.</p><p class="c">Aktın doğruluğunu öz imzalarımızla təsdiq edirik:</p>`);
+  B.push(`<div class="two2" style="margin-top:30px"><div>Təhvil verdi:<br><br><br><b>${SELLER.full}</b><br><br><br><b>Seyidov E.:</b> <span class="ln" style="width:120px"></span></div><div>Təhvil aldı:<br><br><br><b>${E(orgName(j.customer))}</b><br><br><br><b>Direktor:</b><span class="ln" style="width:90px"></span> <b>${E(dirShort(r.director))}</b></div></div>`);
+  return B;
+}
+function tProtokol(j,o){
+  const r=j.rek||{},c=calc(j),B=[];
+  B.push(`<p class="c" style="margin-top:110px"><b>${dQ(o.date)} tarixli № ${E(o.conNo)} saylı müqaviləyə<br>Əlavə №01<br>Qiymət razılaşması<br>PROTOKOLU</b></p>`);
+  B.push(`<div class="cityrow" style="margin-top:24px"><b>Bakı şəhəri</b><b>${dLow(o.date)}</b></div>`);
+  B.push(`<p class="j">Azərbaycan Respublikasının Qanunvericiliyi və öz Nizamnaməsi əsasında fəaliyyət göstərən <b>${E(orgName(j.customer))}</b> -nin direktoru ${E(r.director||'________________')} (bundan sonra “alıcı” adlandırılacaq) şəxsində,digər tərəfdən <b>Fiziki şəxs ${SELLER.full}</b> (bundan sonra “satıcı” adlandırılacaq) şəxsində aşağıdakılara dair razılığa gəldilər.</p>`);
+  B.push(...goodsTable(j,''));
+  B.push(`<p style="margin-top:18px">Cəmi məbləğ: ${amountWords(c.total)}</p><p>Bu əlavə ${dLow(o.date)} tarixindən hüquqi qüvvəyə minir və müqavilənin ayrılmaz tərkib hissəsi hesab edilir.</p>`);
+  B.push(`<div class="two2" style="margin-top:30px"><div><b>“SATICI”</b><br><br><b>FİZİKİ ŞƏXS:</b><br><br><br>Seyidov Emil<br><span class="ln" style="width:110px"></span> Emil Seyidov</div><div class="c"><b>“ALICI”</b><br><b>${E(orgName(j.customer))}</b><br><br>Direktor:<br><br><span class="ln" style="width:110px"></span> ${E(dirShort(r.director))}</div></div>`);
+  return B;
+}
+function tMuqavile(j,o){
+  const r=j.rek||{},B=[],A='«Alıcı»',S='«Satıcı»',P=t=>B.push(`<p class="j">${t}</p>`),H=t=>B.push(`<h3 class="c">${t}</h3>`);
+  B.push(`<h1 class="dt" style="font-size:16px;margin-top:10px">ALQI - SATQI  MÜQAVİLƏSİ  № ${E(o.conNo)}</h1><div class="cityrow" style="margin-top:14px"><b>Bakı şəhəri</b><b>${dL(o.date)}</b></div>`);
+  H('I.  MÜQƏDDİMƏ');
+  P(`Bir tərəfdən, <b>Fiziki şəxs ${SELLER.full} ( VÖEN: ${SELLER.voen})</b> şəxsində, bundan sonra «Satıcı» adlanacaq və digər tərəfdən, <b>${E(orgName(j.customer))} (VÖEN: ${E(j.voen)}) direktor ${E(r.director||'________________')}</b> şəxsində bundan sonra «Alıcı» adlanacaq,aşağıdakı şərtlər əsasında bu Müqaviləni (bundan sonra «Müqavilə» adlanacaq) bağladılar.`);
+  H('II.  MÜQAVİLƏNİN PREDMETİ');
+  P(`Bu Müqaviləyə görə ${S} Müqavilədə müəyyən olunmuş şərtlərlə sifariş edilən malları (bundan sonra “malı”) ${A} ya satmağı, ${A} isə həmin şərtlər daxilində malı qəbul edib , malların məbləğini ${S} -ya ödəməyi öz öhdəsinə götürür.`);
+  H('III.  TƏRƏFLƏRİN HÜQUQ VƏ VƏZİFƏLƏRİ');
+  B.push(`<p><b>3.1.«Alıcı»nın hüquq və vəzifələri:</b></p>`);
+  P(`3.1.1. <b>${A}</b> bu Müqavilənin 3.2. maddəsində nəzərdə tutulan tələblərə uyğun olaraq, malın dəyərini ödəməlidir.`);
+  P(`3.1.2. <b>${A}</b> tərəfindən narazılıq yarandığı halda, o malın qüsurlarının ona verilməsi anınadək yaranan səbəblərdən əmələ gəldiyini sübuta yetirməlidir`);
+  B.push(`<p><b>3.2. «Satıcı»nın hüquq və vəzifələri:</b></p>`);
+  P(`3.2.1. <b>${S}</b> malı qanunvericiliklə müəyyən edilmiş normalara uyğun olan keyfiyyətdə, qarşılıqlı razılaşdırılmış çeşiddə və miqdarda <b>«Alıcı»</b>ya təhvil verməlidir.`);
+  P(`3.2.2. <b>${S}</b> bu Müqavilə üzrə nəzərdə tutulmuş malı qarşılıqlı razılaşdırılmış müddətə qədər <b>«Alıcı»</b>ya təhvil verməzsə, gecikdirdiyi hər bir gün üçün həmin malın dəyərinin 0.01%-i məbləğində cərimə ödəyəcəkdir.`);
+  P(`3.2.3. <b>${S}</b> nın verdiyi malda hər hansı bir qüsur ortaya çıxarsa, o həmin malı <b>«Alıcı»</b>nın tələbinə əsasən yenisi ilə əvəz etməyi, və yaxud dəymiş ziyanı ödəməyi öz öhdəsinə götürür.`);
+  P(`3.2.4. <b>${S}</b> təhvil verdiyi mallara 1 (bir) il zəmanət verir.`);
+  H('IV.  XİDMƏTİN QİYMƏTİ VƏ ÖDƏNİŞ ŞƏRTLƏRİ');
+  P(`4.1. Müqavilə üzrə satın alınan malların dəyəri və hesablaşma qaydası Müqavilənin ayrılmaz tərkib hissəsi olan Əlavə (Qiymətlərin Razılaşdırma Protokolu ) ilə müəyyən olunur.`);
+  P(`4.2. Müqavilənin 4.1-ci maddəsi ilə müəyyənləşdirilmiş məbləğ ${A} tərəfindən ${S}ya Müqavilənin müvafiq əlavəsi ilə müəyyən edilən qaydada və ya nağdsız köçürmə yolu ilə ödəniləcəkdir.`);
+  P(`4.3. Bu Müqavilə üzrə bütün ödəmələr Azərbaycan Respublikasının milli valyutası - manatla aparılır.`);
+  P(`4.4. <b>${A}</b> aldığı malın dəyərini 30 (otuz) iş günü müddətində ödəmədiyi təqdirdə <b>${A}</b> hər təqvim günü üçün <b>${S}</b> ya malın dəyərinin 1 (bir) faizi qədər cərimə ödəməlidir.`);
+  H('V.  MÜQAVİLƏNİN MÜDDƏTİ, ŞƏRTLƏRİNİN DƏYİŞDİRİLMƏSİ VƏ ONUN LƏĞV EDİLMƏSİ');
+  P(`5.1. Bu Müqavilə imzalandığı tarixdən qüvvəyə minir və ${dmy(o.conEnd)}-cü il müddətində qüvvədə qalır.`);
+  P(`5.2. Bu Müqaviləyə edilmiş əlavələr tərəflərin imza və möhürü ilə təsdiq olunur və Müqavilənin ayrılmaz və tərkib hissəsi hesab edilir.`);
+  P(`5.3. ${A}, bu Müqavilədən irəli gələn öhdəliklər ${S} tərəfindən icra edilmədikdə və ya lazımınca icra edilmədikdə, Müqaviləni birtərəfli-qaydada ləğv edir.`);
+  H('VI.  KONFİDENSİALLIQ');
+  P(`Müqavilə çərçivəsində ${S} tərəfindən ${A} üçün tərtib edilmiş bütün sənədlər, habelə ${A} barədə ${S}ya məlum olan hər hansı məlumat ${A}nın yazılı razılığı olmadan üçüncü tərəfə ötürülə bilməz. ${S} Müqavilə çərçivəsində ${A}dan əldə etdiyi məlumatların, istər Müqavilə müddətində, istərsə də Müqavilə müddəti bitdikdən sonra digər tərəfər qarşısında bilavasitə və ya dolayısı yolla aşkarlanmasına görə məsuliyyət daşıyır.`);
+  H('VII.  TƏRƏFLƏRİN MƏSULİYYƏTİ');
+  P(`7.1. Tərəflər Müqavilə üzrə üzərlərinə götürdükləri öhdəliklərin tam və lazımınca yerinə yetirilməməsi, habelə Müqaviləyə hər hansı bir səbəbdən xitam verilməsindən asılı olmayaraq, Müqavilənin qüvvədə olduğu dövrdə üzərlərinə götürdükləri öhdəliklərin icra edilməməsi nəticəsində qarşı tərəfə dəymiş maddi zərərə görə qanunvericilikdə nəzərdə tutulmuş qaydada məsuliyyət daşıyırlar.`);
+  H('VIII.  ƏLAVƏ ŞƏRTLƏR');
+  P(`8.1. Fors-major (daşqın, uçqun, sel. yanğın, yer sürüşməsi, silahlı iğtişaşlar və s.) hallarında tərəflər müqavilə şərtlərinin tam və ya qismən yerinə yetirilməməsinə görə bir-biri qarşısında heç bir maddi və digər məsuliyyət daşımırlar. Həmin halların mövcud olduğu müddət ərzində müqavilənin icrası mümkün olmadıqda onun icrası həmin müddətə dayandırılır. Tərəflərdən hər biri istinad etdiyi fors- major halın mövcudluğunu sübut etməyə borcludur.`);
+  P(`8.2. Fors-major hal(lar)ına istinad edən Tərəf bu hal(lar)ın baş verdiyi haqqında digər Tərəfə dərhal yazılı məlumat verməlidir.`);
+  P(`8.3. Bu Müqavilənin qüvvədə olduğu müddətdə hüquqi ünvanında və rekvizitlərində dəyişikliklər baş vermiş tərəf bu barədə digər tərəfi 10 (on) təqvim günü müddətində yazılı formada xəbərdar etməlidir.`);
+  P(`8.4. Bu Müqavilə Azərbaycan dilində, 2 (iki) nüsxədə tərtib edilmişdir, nüsxələr eyni hüquqi qüvvəyə malikdir, tərəflərin imza və möhürü ilə təsdiq edildiyi andan hüquqi qüvvəyə minir və nüsxələrdən biri «Sifarişçi»də, digəri isə «İcraçı»da saxlanılır.`);
+  H('IX.  MÜBAHİSƏLƏRİN HƏLLİ');
+  P(`9.1. Bu Müqavilənin icrası ilə əlaqədar tərəflər arasında yaranmış mübahisələr qarşılıqlı razılıqla həll edilir. Qarşılıqlı razılıqla həll edilməyən mübahisələr Azərbaycan Respublikasının qüvvədə olan qanunvericiliyinə müvafiq olaraq Azərbaycan Respublikasının məhkəmələri vasitəsilə həll ediləcəkdir.`);
+  P(`9.2. Bu Müqavilə ilə tənzimlənməyən münasibətlər Azərbaycan Respublikasının Mülki Məcəlləsi və digər normativ-hüquqi aktları ilə tənzimlənir.`);
+  B.push(`<div class="brk"></div>`);
+  H('X.  TƏRƏFLƏRİN  REKVİZİTLƏRİ');
+  B.push(`<div class="two2" style="margin-top:20px;line-height:1.5"><div><p class="c">« Satıcı »</p><br><b>Fiziki şəxs: ${SELLER.short}</b><br><br>VÖEN: ${SELLER.voen}<br><br><b>Bank: ${SELLER.bank}</b><br>VÖEN: <b>${SELLER.bankVoen}</b><br>H/H: ${SELLER.iban}<br>Kod: ${SELLER.kod}<br>M/h: ${SELLER.mh}<br>SWIFT: ${SELLER.swift}<br><br><b>Fiziki şəxs: ${SELLER.short}</b><br><br><span class="ln" style="width:150px"></span><br><i style="font-size:11px">(imza möhür)</i></div>
+  <div><p class="c">« Alıcı»</p><b>${E(orgName(j.customer))}</b><br><br>VÖEN: ${E(j.voen)}<br><br><b>Bank: ${E(r.bank)}</b><br>VÖEN: <b>${E(r.bankVoen)}</b><br>H/H: ${E(r.account)}<br>Kod: ${E(r.bankCode)}<br>M/h: ${E(r.corrAccount)}<br>SWIFT: ${E(r.swift)}<br><br>Direktor: <b>${E(dirShort(r.director))}</b><br><br><span class="ln" style="width:150px"></span><br><i style="font-size:11px">(imza möhür)</i></div></div>`);
+  return B;
+}
+/* ---- brendli sənədlər (faktura, protokol, akt) ---- */
+const LOGO=(w=64,bg='#0b3c5d')=>`<svg viewBox="0 0 100 100" width="${w}" height="${w}"><rect width="100" height="100" rx="14" fill="${bg}"/><g fill="#fff" transform="translate(14 14) scale(.72)"><polygon points="8,92 92,92 92,40 80,28 80,80 20,80 20,20 60,20 48,8 8,8"/><polygon points="20,70 20,52 70,2 84,2"/><polygon points="36,80 54,80 98,34 98,16"/></g></svg>`;
+function bHead(title,meta){return `<div class="bh"><div class="bl">${LOGO(66)}<div><div class="bn">NetaGroup</div><div class="bt">Su nasosları, hidroforlar və su təmizləmə sistemləri</div></div></div>
+  <div class="br"><div class="bband">${title}</div><table class="bmeta">${meta.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table></div></div>
+  <div class="bco"><b>Fiziki şəxs Seyidov Emil Mübariz oğlu</b> · VÖEN ${SELLER.voen}<br>Bakı şəh., Əhməd Rəcəbli 219 · Tel: +994 51 390 15 63 · netagroup.az · netagroup.az@gmail.com</div><div class="bacc"></div>`}
+function bTable(j,cls){const it=itemsRows(j),c=calc(j),cols='<colgroup><col style="width:6%"><col style="width:46%"><col style="width:10%"><col style="width:10%"><col style="width:13%"><col style="width:15%"></colgroup>';
+  const B=[`<table class="btb">${cols}<tr class="bth"><th>№</th><th style="text-align:left">Malın adı</th><th>Vahidi</th><th>Miqdarı</th><th style="text-align:right">Qiyməti AZN</th><th style="text-align:right">Məbləği AZN</th></tr></table>`];
+  it.forEach((i,k)=>B.push(`<table class="btb">${cols}<tr><td class="c">${k+1}</td><td><b>${E(dn(i))}</b></td><td class="c">${E(i.unit||'ədəd')}</td><td class="c">${E(i.qty)}</td><td class="r">${m2c(i.sell)}</td><td class="r">${m2c(num(i.qty)*num(i.sell))}</td></tr></table>`));
+  B.push(`<div class="btot"><div><span>Cəmi:</span><b>${mSp(c.sale)}</b></div><div><span>ƏDV ${num(settings.vat)}%:</span><b>${mSp(c.saleVat)}</b></div><div class="y"><span>Yekun:</span><b>${mSp(c.total)} AZN</b></div></div><p class="bwords">Yekun məbləğ: <b>${amountWords(c.total)}</b></p>`);
+  return B}
+const bBank=()=>`<div class="bbank"><h4>Bank rekvizitlərimiz</h4>${SELLER.bank}<br>Kod: ${SELLER.kod} · VÖEN: ${SELLER.bankVoen}<br>M/H: ${SELLER.mh}<br>S.W.I.F.T.: ${SELLER.swift}<br>H/h (IBAN): ${SELLER.iban}</div>`;
+const bSig=(l,r)=>`<div class="bsig"><div>${l}</div><div>${r}</div></div>`;
+function tFakturaB(j,o){const r=j.rek||{},B=[];
+  B.push(bHead(`HESAB-FAKTURA № ${E(o.invNo)}`,[['Tarix:',dmy(o.date)],['Müqavilə:',`Alqı-satqı № ${E(o.conNo||'—')}`],['Müqavilə tarixi:',dmy(j.docDate||o.date)]]));
+  B.push(`<div class="bpart"><div><span>Hesabı təqdim edən</span><b>F/Ş Seyidov Emil Mübariz oğlu</b>VÖEN: ${SELLER.voen}</div><div><span>Hesabı alan</span><b>${E(orgName(j.customer))}</b>VÖEN: ${E(j.voen||'—')}${r.address?'<br>'+E(r.address):''}</div></div>`);
+  B.push(...bTable(j));
+  B.push(`<div class="bterms"><h4>Ödəniş şərtləri</h4>${E(o.invTerm||'Ödəniş hesab təqdim olunduğu tarixdən 5 (beş) iş günü ərzində bank köçürməsi ilə.')}</div>`);
+  B.push(`<div class="bfoot2">${bBank()}<div class="bsign"><b>Fiziki şəxs</b><span class="ln2"></span>Seyidov Emil Mübariz oğlu<i>M.Y.</i></div></div>`);
+  return B}
+function tProtokolB(j,o){const r=j.rek||{},c=calc(j),B=[];
+  B.push(bHead('QİYMƏT RAZILAŞMA PROTOKOLU',[['Əsas:',`№ ${E(o.conNo)} saylı müqaviləyə Əlavə №01`],['Müqavilə tarixi:',dmy(o.date)],['Tarix:',dmy(o.date)]]));
+  B.push(`<p class="bp">Azərbaycan Respublikasının qanunvericiliyi və öz Nizamnaməsi əsasında fəaliyyət göstərən <b>${E(orgName(j.customer))}</b>-nin direktoru <b>${E(r.director||'________________')}</b> (bundan sonra “Alıcı”) şəxsində, digər tərəfdən <b>Fiziki şəxs ${SELLER.full}</b> (bundan sonra “Satıcı”) aşağıdakı qiymətlərə dair razılığa gəldilər:</p>`);
+  B.push(...bTable(j));
+  B.push(`<p class="bp">Bu əlavə ${dLow(o.date)} tarixindən hüquqi qüvvəyə minir və müqavilənin ayrılmaz tərkib hissəsi hesab edilir.</p>`);
+  B.push(bSig(`<span class="bsl">SATICI</span><b>Fiziki şəxs ${SELLER.full}</b>VÖEN: ${SELLER.voen}<span class="ln2"></span>Emil Seyidov <i>M.Y.</i>`,`<span class="bsl">ALICI</span><b>${E(orgName(j.customer))}</b>VÖEN: ${E(j.voen||'—')}<span class="ln2"></span>Direktor: ${E(dirShort(r.director))} <i>M.Y.</i>`));
+  return B}
+function tAktB(j,o){const r=j.rek||{},B=[];
+  B.push(bHead('TƏHVİL-TƏSLİM AKTI',[['Əsas:',`№ ${E(o.conNo)} saylı müqavilə`],['Müqavilə tarixi:',dmy(o.date)],['Tarix:',dmy(o.date)]]));
+  B.push(`<p class="bp">Biz, aşağıda imza edənlər, <b>${E(orgName(j.customer))}</b>-nin nümayəndəsi və <b>Fiziki şəxs ${SELLER.full}</b> bu aktı tərtib edirik ondan ötrü ki, tərəflər arasında imzalanmış müqavilə əsasında aşağıdakı mallar müqavilə şərtlərinə uyğun olaraq təhvil verilmiş və qəbul edilmişdir:</p>`);
+  B.push(...bTable(j));
+  B.push(`<p class="bp">Akt 2 (iki) nüsxədən ibarətdir və tərəflərin hər birində 1 (bir) nüsxə saxlanılır. Tərəflərin bir-birinə qarşı iddiası yoxdur.</p>`);
+  B.push(bSig(`<span class="bsl">TƏHVİL VERDİ</span><b>Fiziki şəxs ${SELLER.full}</b><span class="ln2"></span>Emil Seyidov <i>M.Y.</i>`,`<span class="bsl">TƏHVİL ALDI</span><b>${E(orgName(j.customer))}</b><span class="ln2"></span>Direktor: ${E(dirShort(r.director))} <i>M.Y.</i>`));
+  return B}
+const bFooter=(p,n)=>`<span>NetaGroup · Fiziki şəxs Seyidov Emil Mübariz oğlu · VÖEN ${SELLER.voen}</span><span>netagroup.az · Səhifə ${p}/${n}</span>`;
+const DOCDEF={teklif:{t:'Kommersiya təklifi',f:tQuote,cls:'qdoc'},muqavile:{t:'Müqavilə',f:tMuqavile,cls:'ldoc'},protokol:{t:'Qiymət protokolu',f:tProtokolB,cls:'bdoc',ft:1},akt:{t:'Təhvil-təslim aktı',f:tAktB,cls:'bdoc',ft:1},faktura:{t:'Hesab-faktura',f:tFakturaB,cls:'bdoc',ft:1}};
+
+/* ---- səhifələmə + PDF ---- */
+async function toPdf(blocks,cls,footer){
+  await loadLibs();try{await document.fonts.load('15px "Noto Serif"');await document.fonts.load('bold 15px "Noto Serif"');await document.fonts.load('12px Inter')}catch(_){}
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:794px;z-index:-1';document.body.appendChild(host);
+  const pages=[];let inner;
+  const np=()=>{const p=document.createElement('div');p.className='a4 '+cls;inner=document.createElement('div');inner.className='a4in';p.appendChild(inner);host.appendChild(p);pages.push(p)};np();
+  for(const b of blocks){const w=document.createElement('div');w.innerHTML=b;const els=[...w.children];
+    for(const el of els){if(el.classList.contains('brk')){if(inner.children.length)np();continue}inner.appendChild(el);if(inner.scrollHeight>inner.clientHeight+1&&inner.children.length>1){inner.removeChild(el);np();inner.appendChild(el)}}}
+  if(footer)pages.forEach((p,i)=>{const f=document.createElement('div');f.className='a4ft';f.innerHTML=footer(i+1,pages.length);p.appendChild(f)});
+  const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'pt',format:'a4',compress:true});
+  for(let i=0;i<pages.length;i++){const cv=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:false});if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,595.28,841.89);cv.width=cv.height=0}
+  host.remove();return pdf.output('blob');
+}
+const lastNum=(k,dflt)=>{let m=num(settings[k])||dflt;jobs.forEach(j=>{const v=parseInt(String(j[k==='lastContract'?'conNo':'invNo']||'').split('/')[0]);if(v>m)m=v});return m};
+const yr=()=>today().slice(0,4);
+function openGen(sel){const j=jobs.find(x=>x.id===cur);if(!j)return;
+  const d=j.docDate||today(),y1=String(+d.slice(0,4)+1)+d.slice(4);
+  gp={sel:sel||(j.status==='teklif'?['teklif']:['muqavile','protokol','akt','faktura']),o:{date:d,days:7,subject:'Su nasosları üzrə qiymət təklifi',payTerm:'',conNo:j.conNo||`${lastNum('lastContract',46)+1}/${d.slice(0,4)}`,invNo:j.invNo||`${lastNum('lastInvoice',72)+1}/${d.slice(0,4)}`,conEnd:j.conEnd||y1},busy:'',out:[]};drawGen();modal.hidden=false}
+let gp=null,afterGen=null,dtab='umumi',armK='',armT=0;
+const confirmArm=k=>{const ok=armK===k&&Date.now()-armT<4000;armK=k;armT=Date.now();return ok};
+function openHub(){
+  const pend=jobs.filter(j=>j.status==='teklif'),rest=jobs.filter(j=>j.status!=='teklif'&&!isClosed(j)).slice(0,6);
+  const row=j=>{const c=calc(j);return `<button class="it" data-act="hubpick" data-x2="${esc(j.id)}">${av(j.customer)}<span class="mid"><b>${esc(j.customer||'—')}</b><small>${esc(j.no)} · ${short(j.date)}</small></span><span class="rt"><b>${money(c.total,0)}</b>${pill(j,c)}</span></button>`};
+  modal.innerHTML=`<div class="qs"><h3>Sənəd hazırla</h3>
+  <button class="hubopt" data-act="hubnew"><span class="dot c-bl">${I('plus')}</span><span class="mid"><b>Yeni təklif</b><small>Müştəri və məhsulları yazın və ya skan edin — təklif PDF-i hazırlanır</small></span></button>
+  <div class="hubh"><b>Verilmiş təklif üçün sənədlər</b><small>Müqavilə, protokol, akt, faktura — bir basışla</small></div>
+  ${pend.length?`<div class="list" style="box-shadow:none;border:1px solid var(--line)">${pend.map(row).join('')}</div>`:'<div class="empty" style="border:1px solid var(--line)">Gözləyən təklif yoxdur</div>'}
+  ${rest.length?`<div class="hubh"><b>Digər işlər</b></div><div class="list" style="box-shadow:none;border:1px solid var(--line)">${rest.map(row).join('')}</div>`:''}
+  <div class="btns" style="grid-template-columns:1fr;margin-top:12px"><button class="btn" data-act="close">Bağla</button></div></div>`;
+  modal.hidden=false;modal.scrollTop=0}
+function officialNames(j){
+  const its=itemsRows(j),pool=(j.purchases||[]).flatMap(p=>(p.items||[]).map(x=>({...x,used:false}))),out=its.map(i=>(j.docNames||[])[its.indexOf(i)]||'');
+  if(!pool.length)return out;const tok=x=>lc(x).replace(/[^a-z0-9əöüğışç\- ]/g,' ').split(/[\s\-]+/).filter(w=>w.length>1);
+  its.forEach((i,k)=>{if(out[k])return;const a=tok((i.brand||'')+' '+i.name);let best=null,bs=0;
+    pool.forEach(p=>{if(p.used)return;const b=tok(p.name);let sc=a.filter(w=>b.some(z=>z===w||z.startsWith(w)||w.startsWith(z))).length*2;if(num(p.qty)&&num(p.qty)===num(i.qty))sc+=1;if(sc>bs){bs=sc;best=p}});
+    if(best&&bs>=2){best.used=true;out[k]=best.name}});
+  const left=pool.filter(p=>!p.used),miss=out.map((x,k)=>x?-1:k).filter(k=>k>=0);
+  if(left.length&&left.length===miss.length)miss.forEach((k,n)=>out[k]=left[n].name);
+  return out}
+function genWarn(j){const r=gp.rek||j.rek||{},w=[];j={...j,voen:gp.rek?gp.rek.voen:j.voen};if(!itemsRows(j).length)w.push('məhsul yoxdur');if(gp.sel.some(s=>s!=='teklif')){if(!j.voen)w.push('müştərinin VÖEN-i');if(!r.director)w.push('direktorun adı (Rekvizitlər → Direktor)');if(gp.sel.includes('faktura')&&!r.account)w.push('müştərinin IBAN-ı')}return w}
+function drawGen(){const j=jobs.find(x=>x.id===cur),o=gp.o;if(!gp.rek)gp.rek={voen:j.voen||'',phone:j.phone||'',...(j.rek||{})};if(!gp.names)gp.names=officialNames(j);const w=genWarn(j),f=(id,l,v,t='text')=>`<label class="fl"><span>${l}</span><input id="${id}" type="${t}" value="${E(v)}"></label>`,needR=gp.sel.some(s=>s!=='teklif'),miss=!gp.rek.voen||!gp.rek.director||!gp.rek.account;
+  modal.innerHTML=`<div class="qs"><h3>Sənəd hazırla</h3><p class="hint2" style="margin:0 0 8px">${E(j.customer)} · ${E(j.no)}</p>
+  <div class="seg">${Object.entries(DOCDEF).map(([k,d])=>`<button class="${gp.sel.includes(k)?'on':''}" data-act="gsel" data-p="${k}">${gp.sel.includes(k)?'✓ ':''}${d.t}</button>`).join('')}</div>
+  <div class="grp" style="box-shadow:none;background:var(--soft)">${f('g_date','Sənəd tarixi',o.date,'date')}
+  ${gp.sel.includes('teklif')?`<div class="two">${f('g_days','Qüvvədə (gün)',o.days)}${f('g_sub','Mövzu',o.subject)}</div>${f('g_pay','Ödəniş şərti (boş = standart 50/50)',o.payTerm)}`:''}
+  ${gp.sel.some(s=>['muqavile','protokol','akt'].includes(s))?`<div class="two">${f('g_con','Müqavilə №',o.conNo)}${f('g_end','Müqavilə bitmə tarixi',o.conEnd,'date')}</div>`:''}
+  ${gp.sel.includes('faktura')?f('g_inv','Hesab-faktura №',o.invNo)+f('g_ipay','Fakturada ödəniş şərti (boş = 5 iş günü ərzində)',o.invTerm||''):''}</div>
+  ${needR?`<details class="grp rekg" style="box-shadow:none;background:var(--soft)" ${miss||gp.rkOpen?'open':''}><summary>${I('bank')}&nbsp; Alıcının rekvizitləri ${miss?'<span class="pill p-red" style="margin-left:6px">doldurun</span>':'<span class="pill p-ok" style="margin-left:6px">✓</span>'}</summary>
+  ${assets&&sample?`<label class="sbtn" style="flex-direction:row;justify-content:center;padding:12px;margin:4px 0 8px">${I('upr')}Rekvizit faylını yüklə<small>&nbsp;PDF, şəkil, Word</small><input type="file" data-up="rek" accept="application/pdf,image/*,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>`:''}
+  ${f('r_voen','VÖEN',gp.rek.voen)}${f('r_director','Rəhbər (direktor) — tam adı',gp.rek.director)}${f('r_bank','Bank',gp.rek.bank)}<div class="two">${f('r_bankCode','Bank kodu',gp.rek.bankCode)}${f('r_bankVoen','Bank VÖEN',gp.rek.bankVoen)}</div>${f('r_account','Hesab (IBAN)',gp.rek.account)}${f('r_corrAccount','Müxbir hesab',gp.rek.corrAccount)}<div class="two">${f('r_swift','SWIFT',gp.rek.swift)}${f('r_phone','Telefon',gp.rek.phone)}</div>${f('r_address','Ünvan',gp.rek.address)}</details>`:''}
+  ${needR?`<details class="grp" style="box-shadow:none;background:var(--soft)" ${gp.nmOpen?'open':''}><summary>${I('tag')}&nbsp; Malların sənəddəki adı ${gp.names.some(Boolean)?'<span class="pill p-ok" style="margin-left:6px">e-qaimədən</span>':''}</summary><p class="hint2" style="margin:0 0 6px">Boş qalsa, təklifdəki ad yazılır. Alış e-qaiməsi skan edilibsə, oradakı rəsmi ad özü gəlir.</p>${itemsRows(j).map((i,k)=>`<label class="fl"><span>${E(fullName(i))} — ${E(i.qty)} ${E(i.unit||'ədəd')}</span><input id="g_n${k}" value="${E(gp.names[k]||'')}" placeholder="${E(fullName(i))}"></label>`).join('')}</details>`:''}
+  ${w.length?`<p class="warn">Çatışmır: ${E(w.join(', '))}. Sənəd boş xanalarla hazırlanacaq.</p>`:''}
+  ${gp.busy?`<div class="busy"><span class="spin"></span>${E(gp.busy)}</div>`:''}
+  ${gp.out.length?`<div class="plist">${gp.out.map((x,k)=>`<div class="pr"><span class="dot c-gr">${I('check')}</span><span class="mid"><b>${E(x.title)}</b><small>${E(x.name)}</small></span>${x.url?`<a class="open" href="${E(x.url)}" target="_blank" rel="noopener">Aç</a>`:''}${downloads?`<button class="open lnk" data-act="gdl" data-x="${k}">Yüklə</button>`:''}</div>`).join('')}</div>`:''}
+  <div class="btns" style="margin-top:12px"><button class="btn" data-act="close">Bağla</button><button class="btn pri" data-act="gmake" ${gp.busy?'disabled':''}>${gp.out.length?'Yenidən hazırla':'Hazırla'}</button></div></div>`}
+function readGen(){const v=id=>{const n=document.getElementById(id);return n?n.value:null},o=gp.o;if(gp.names)gp.names=gp.names.map((x,k)=>{const y=v('g_n'+k);return y!=null?y.trim():x});gp.nmOpen=!!([...document.querySelectorAll('.qs details')].find(d=>d.querySelector('[id^=g_n]'))||{}).open;if(gp.rek)['voen','director','bank','bankCode','bankVoen','account','corrAccount','swift','phone','address'].forEach(k=>{const x=v('r_'+k);if(x!=null)gp.rek[k]=x.trim()});
+  o.date=v('g_date')||o.date;if(v('g_days')!=null)o.days=Math.max(1,Math.round(num(v('g_days')))||7);if(v('g_sub')!=null)o.subject=v('g_sub');if(v('g_pay')!=null)o.payTerm=v('g_pay').trim();
+  if(v('g_con')!=null)o.conNo=v('g_con').trim();if(v('g_end')!=null)o.conEnd=v('g_end')||o.conEnd;if(v('g_inv')!=null)o.invNo=v('g_inv').trim();if(v('g_ipay')!=null)o.invTerm=v('g_ipay').trim()}
+async function makeDocs(){readGen();let j=jobs.find(x=>x.id===cur);if(!j||!gp.sel.length){toast('Sənəd seçin');return}gp.out=[];const o=gp.o,files=[];
+  if(gp.rek){const R0=gp.rek,old=JSON.stringify([j.voen,j.phone,j.rek||{}]),nr={...(j.rek||{})};REK.forEach(([k])=>{if(R0[k]!=null)nr[k]=R0[k]});
+    if(old!==JSON.stringify([R0.voen,R0.phone,nr])){await quick(d=>{d.voen=R0.voen;d.phone=R0.phone;d.rek=nr});j=jobs.find(x=>x.id===cur);saveCust(j)}}
+  try{for(const k of gp.sel){const d=DOCDEF[k];gp.busy=d.t+' hazırlanır…';drawGen();
+      const jd=k==='teklif'?j:{...j,items:itemsRows(j).map((i,n)=>({...i,docName:(gp.names||[])[n]||''}))};
+      const blob=await toPdf(d.f(jd,o),d.cls,d.ft?bFooter:k==='teklif'?(p,n)=>`<span>NetaGroup MMC  •  Bütün məhsullar holoqramlı və orijinaldır  •  Ölkədaxili pulsuz çatdırılma</span><span>Səhifə ${p}</span>`:null);
+      const num_=k==='teklif'?j.no:k==='faktura'?o.invNo:o.conNo,name=`${d.t} ${String(num_||'').replace(/\//g,'-')} ${j.customer||''}`.trim().replace(/[\\/:*?"<>|]+/g,'')+'.pdf';
+      let id=null,url=URL.createObjectURL(blob);if(assets){gp.busy=d.t+' saxlanır…';drawGen();id=(await assets.upload(blob)).id;url='/_blob/'+id}
+      gp.out.push({k,title:d.t,name,blob,url});if(id)files.push({ids:[id],name,kind:'pdf',docType:k,number:num_||'',date:o.date,addedAt:new Date().toISOString(),gen:true})}
+    gp.busy='Saxlanır…';drawGen();
+    await quick(d=>{prep(d);d.files=(d.files||[]).filter(f=>!(f.gen&&files.some(n=>n.docType===f.docType)));d.files.push(...files);gp.sel.forEach(k=>{if(DOCS[k])d.docs[k]=true});if(d.status==='teklif'&&gp.sel.some(k=>k!=='teklif'))d.status='tesdiq';d.docDate=o.date;if(gp.names&&gp.sel.some(s=>s!=='teklif'))d.docNames=gp.names.slice();
+      if(gp.sel.some(s=>['muqavile','protokol','akt'].includes(s))){d.conNo=o.conNo;d.conEnd=o.conEnd}if(gp.sel.includes('faktura'))d.invNo=o.invNo});
+    const cn=parseInt(o.conNo),iv=parseInt(o.invNo),ns={...settings};if(gp.sel.some(s=>['muqavile','protokol','akt'].includes(s))&&cn>num(ns.lastContract))ns.lastContract=cn;if(gp.sel.includes('faktura')&&iv>num(ns.lastInvoice))ns.lastInvoice=iv;
+    const qn=parseInt(String(j.no).split('-').pop());if(gp.sel.includes('teklif')&&qn>num(ns.lastQuote))ns.lastQuote=qn;
+    if(JSON.stringify(ns)!==JSON.stringify(settings)){settings=ns;if(mode==='db'){try{await db.doc('ayar/esas').set(settings)}catch(_){}}}
+    gp.busy='';drawGen();toast(gp.out.length+' sənəd hazırdır');
+  }catch(err){gp.busy='';drawGen();toast('Alınmadı: '+((err&&(err.message||err.code))||'xəta'))}}
+async function dlBlob(name,blob){if(!downloads){toast('Bu baxışda yükləmə yoxdur');return}try{await downloads.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')toast('Yükləmə alınmadı')}}
+
+/* ---- Ehtiyat nüsxə ---- */
+async function backupXlsx(){
+  await loadXlsx();const X=window.XLSX,wb=X.utils.book_new(),add=(n,rows)=>X.utils.book_append_sheet(wb,X.utils.json_to_sheet(rows.length?rows:[{'—':'boş'}]),n);
+  add('İşlər',jobs.map(j=>{const c=calc(j);return {'Təklif №':j.no,'Tarix':j.date,'Müştəri':j.customer,'VÖEN':j.voen,'Mərhələ':ST[j.status],'Satış ƏDV-siz':+m2(c.sale),'ƏDV':+m2(c.saleVat),'Cəmi':+m2(c.total),'Alış':+m2(c.buy),'Xərclər':+m2(c.exp),'Xalis qazanc':+m2(c.net),'Müştəri ödəyib':+m2(c.paid),'Alacaq':+m2(c.debt),'Təchizatçıya borc':+m2(c.supDebt),'Müqavilə №':j.conNo||'','Faktura №':j.invNo||'','Qeyd':j.note||''}}));
+  add('Məhsullar',jobs.flatMap(j=>(j.items||[]).map(i=>({'Təklif №':j.no,'Tarix':j.date,'Müştəri':j.customer,'Brend':i.brand,'Model':i.name,'Say':num(i.qty),'Alış':num(i.buy),'Satış':num(i.sell),'Təchizatçı':supOf(j,i)}))));
+  add('Ödənişlər',jobs.flatMap(j=>[...(j.payIn||[]).map(p=>({'Təklif №':j.no,'İstiqamət':'Müştəridən','Tərəf':j.customer,'Tarix':p.date,'Məbləğ':num(p.amount),'Növ':PT[p.type]||'','Üsul':p.method||'','Qeyd':p.note||''})),...(j.payOut||[]).map(p=>({'Təklif №':j.no,'İstiqamət':'Təchizatçıya','Tərəf':p.supplier,'Tarix':p.date,'Məbləğ':num(p.amount),'Növ':PT[p.type]||'','Üsul':p.method||'','Qeyd':p.note||''}))]));
+  add('Alışlar',jobs.flatMap(j=>(j.purchases||[]).map(p=>({'Təklif №':j.no,'Müştəri':j.customer,'Təchizatçı':p.supplier,'Qaimə №':p.no,'Tarix':p.date,'ƏDV-siz':num(p.net),'ƏDV':num(p.vat),'Cəmi':num(p.net)+num(p.vat)}))));
+  add('Qaimələr',jobs.flatMap(j=>(j.invoices||[]).map(q=>({'Təklif №':j.no,'Müştəri':j.customer,'Qaimə №':q.no,'Tarix':q.date,'Növ':q.kind,'Məbləğ':num(q.amount)}))));
+  add('Xərclər',jobs.flatMap(j=>(j.expenses||[]).map(e=>({'Təklif №':j.no,'Tarix':j.date,'Növ':e.type,'Məbləğ':num(e.amount),'Qeyd':e.note||''}))));
+  add('Ümumi xərclər',genExp.map(e=>({'Tarix':e.date,'Kateqoriya':e.cat,'Məbləğ':num(e.amount),'Qeyd':e.note||''})));
+  add('Müştərilər',custAgg().map(c=>({'Ad':c.name,'VÖEN':c.voen,'Telefon':c.phone,...Object.fromEntries(REK.map(([k,t])=>[t,c.rek[k]||''])),'Satış':+m2(c.amt),'Borc':+m2(c.debt)})));
+  add('Təchizatçılar',supAgg().map(c=>({'Ad':c.name,'VÖEN':c.voen,'Telefon':c.phone,'Alış':+m2(c.amt),'Borcumuz':+m2(c.debt)})));
+  const out=X.write(wb,{bookType:'xlsx',type:'array'});return new Blob([out]);
+}
+function backupJson(){return new Blob([JSON.stringify({app:'NetaGroup İş Mərkəzi',v:1,at:new Date().toISOString(),settings,jobs,customers,suppliers,genExp},null,1)])}
+async function doBackup(kind){try{const d=today();if(kind==='x'){toast('Excel hazırlanır…');await dlBlob(`NetaGroup-ehtiyat-${d}.xlsx`,await backupXlsx())}else await dlBlob(`NetaGroup-ehtiyat-${d}.json`,backupJson());
+  settings={...settings,lastBackup:d};if(mode==='db'){try{await db.doc('ayar/esas').set(settings)}catch(_){}}render()}catch(e){toast('Alınmadı: '+((e&&e.message)||''))}}
+async function restoreJson(f){try{const o=JSON.parse(await f.text());if(!o||!Array.isArray(o.jobs))throw new Error('Fayl tanınmadı');
+  if(mode!=='db'){jobs=sortJ(o.jobs);demo=false;render();toast('Sınaq rejimi: yükləndi');return}
+  let n=0;for(const j of o.jobs){if(!j.id)continue;const {id,...b}=j;await db.doc('isler/'+id).set(b);n++}
+  for(const c of o.customers||[])if(c.id){const {id,...b}=c;await db.collection('musteriler').doc(id).set(b)}
+  for(const c of o.suppliers||[])if(c.id){const {id,...b}=c;await db.collection('techizatcilar').doc(id).set(b)}
+  for(const c of o.genExp||[])if(c.id){const {id,...b}=c;await db.collection('xercler').doc(id).set(b)}
+  toast(n+' iş bərpa olundu')}catch(e){toast('Bərpa alınmadı: '+((e&&e.message)||''))}}
+function backupNote(){const lb=settings.lastBackup,days=lb?Math.floor((Date.now()-new Date(lb))/864e5):999;if(demo||mode!=='db'||days<7)return '';
+  return `<div class="note" style="background:var(--blbg);color:var(--bl);display:flex;align-items:center;gap:10px"><span style="flex:1">${lb?`Son ehtiyat nüsxə ${days} gün əvvəl.`:'Hələ ehtiyat nüsxə götürülməyib.'} Məlumatlarınızı Excel-də saxlayın.</span><button class="btn pri" style="min-height:40px;padding:0 12px" data-act="bkx">Yüklə</button></div>`}
+function vBackup(){const lb=settings.lastBackup;return bar('Ehtiyat nüsxə','more')+`<div class="sec" style="margin-top:6px"><div class="card"><p style="margin:0 0 12px">${lb?`Son nüsxə: <b>${dmy(lb)}</b>`:'Hələ nüsxə götürülməyib.'}</p><p class="hint2" style="margin:0 0 14px">Bütün işlər, məhsullar, ödənişlər, qaimələr, xərclər, müştərilər və təchizatçılar ayrı vərəqlərdə. Həftədə bir dəfə yükləyin.</p>
+  ${downloads?`<div class="btns"><button class="btn pri" data-act="bkx">${I('dl')}Excel</button><button class="btn" data-act="bkj">${I('dl')}Tam nüsxə (JSON)</button></div>`:'<p class="warn">Yükləmə bu baxışda mümkün deyil — claude.ai-də açın.</p>'}</div></div>
+  <div class="sec"><div class="card"><b>Nüsxədən bərpa</b><p class="hint2" style="margin:6px 0 12px">Əvvəl yüklədiyiniz JSON faylını seçin. Eyni işlər yenilənir, silinmiş işlər geri qayıdır.</p><label class="btn" style="cursor:pointer">${I('upr')}JSON faylı seç<input type="file" data-up="restore" accept="application/json,.json" hidden></label></div></div>
+  <div class="sec"><div class="card"><b>Son nömrələr</b><p class="hint2" style="margin:6px 0 8px">Yeni sənədlər bunlardan sonrakı nömrə ilə başlayır.</p><div class="grp" style="box-shadow:none;background:var(--soft);margin:0"><div class="two"><label class="fl"><span>Təklif (NG-${yr()}-…)</span><input id="n_q" inputmode="numeric" value="${E(settings.lastQuote||229)}"></label><label class="fl"><span>Müqavilə</span><input id="n_c" inputmode="numeric" value="${E(lastNum('lastContract',46))}"></label></div><label class="fl"><span>Hesab-faktura</span><input id="n_i" inputmode="numeric" value="${E(lastNum('lastInvoice',72))}"></label></div><button class="btn" style="width:100%;margin-top:10px" data-act="savenums">Saxla</button></div></div>`}
+
+function navDraw(){
+  const b=document.querySelectorAll('.nav button'),L=[['home','Ana səhifə'],['list','Təkliflər'],['coin','Pul'],['chart','Hesabat']];
+  b.forEach((x,k)=>{x.innerHTML=I(L[k][0])+(L[k][1]?`<span>${L[k][1]}</span>`:'');});
+  b[0].classList.toggle('on',view==='home');b[1].classList.toggle('on',view==='list'||view==='detail');b[2].classList.toggle('on',view==='money');b[3].classList.toggle('on',['more','custs','cust','prods','sups','sup','report','backup','docs'].includes(view));
+  document.querySelector('.nav').style.display=view==='form'?'none':'';
+}
+function render(){
+  navDraw();
+  if(mode==='loading'){app.innerHTML='<div class="loading">Yüklənir…</div>';return}
+  app.innerHTML='<div class="view">'+(view==='home'?vHome():view==='list'?vList():view==='detail'?vDetail():view==='form'?vForm():view==='docs'?vDocs():view==='more'?vMore():view==='custs'?vCusts():view==='cust'?vCust():view==='prods'?vProds():view==='sups'?vSups():view==='sup'?vSup():view==='backup'?vBackup():view==='money'?vMoney():vReport())+'</div>';
+}
+function go(v){if(v==='detail'&&view!=='detail'&&view!=='form')dtab='umumi';view=v;delArm=false;render();scrollTo(0,0)}
+
+function quote(j){
+  const c=calc(j),vt=num(settings.vat);
+  modal.innerHTML=`<div class="mb"><button data-act="close">Bağla</button></div><div class="sheet">
+  <div class="qh"><div class="logo"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2C8 7 5 10.5 5 14a7 7 0 0 0 14 0c0-3.5-3-7-7-12z" fill="#0b3d91"/></svg>NETAGROUP MMC</div><div style="text-align:end">Kommersiya təklifi № <b>${esc(j.no)}</b><br>Tarix: ${dmy(j.date)}</div></div>
+  <p style="margin-top:16px">Hörmətli <b>${esc(j.customer||'müştəri')}</b>, sorğunuza əsasən təklifimizi təqdim edirik.</p>
+  <table><thead><tr><th>№</th><th>Məhsul</th><th class="n">Say</th><th class="n">Qiymət</th><th class="n">Məbləğ</th></tr></thead><tbody>${(j.items||[]).map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.brand)} ${esc(i.name)}</td><td class="n">${esc(i.qty)}</td><td class="n">${money(num(i.sell))}</td><td class="n">${money(num(i.qty)*num(i.sell))}</td></tr>`).join('')}</tbody></table>
+  <div class="tt"><div><span>Cəmi (ƏDV-siz)</span><b>${money(c.sale)}</b></div><div><span>ƏDV ${vt}%</span><b>${money(c.saleVat)}</b></div><div class="f"><span>Yekun</span><span>${money(c.total)}</span></div></div>
+  <div class="stock">Bütün məhsullar anbarda mövcuddur.</div><p style="color:#666;margin-top:18px">NetaGroup MMC · netagroup.az · Bakı</p></div>
+  <p style="max-width:680px;margin:10px auto;color:#dbe7ff;font-size:13px">Görünüş nümunəsidir. Növbəti mərhələdə sizin loqolu PDF formanız qoşulacaq.</p>`;
+  modal.hidden=false;modal.scrollTop=0;
+}
+function loadScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('PDF oxuyucu yüklənmədi'));document.head.appendChild(e)})}
+const PJ='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function loadPdf(){return pdfP||(pdfP=(async()=>{await loadScript(PJ+'pdf.min.js');await loadScript(PJ+'pdf.worker.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.js'})().catch(e=>{pdfP=null;throw e}))}
+const toJpg=(cv,q=.85)=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('Şəkil hazırlanmadı')),'image/jpeg',q));
+async function shrink(f){const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return toJpg(cv)}
+const MAXB=19*1048576,MAXP=20,MAXI=10;
+function kwType(t){
+  const h=String(t||'').slice(0,400).toLocaleLowerCase('az').replace(/\s+/g,' ');
+  if(/qiym[əe]t(l[əe]r)?in? razıla[şs]|qiym[əe]t razıla[şs]|protokol/.test(h))return 'protokol';
+  if(/t[əe]hvil.{0,3}t[əe]slim/.test(h))return 'akt';
+  if(/hesab.{0,2}faktura|e-qaim[əe]|elektron qaim[əe]/.test(h))return 'faktura';
+  if(/m[üu]qavil[əe]/.test(h))return 'muqavile';
+  if(/kommersiya t[əe]klifi|qiym[əe]t t[əe]klifi/.test(h))return 'teklif';
+  return '';
+}
+async function pdfBig(f){
+  await loadPdf();const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,n=Math.min(pdf.numPages,MAXP);let text='';const pages=[],pt=[];
+  for(let i=1;i<=n;i++){
+    busy=`Böyük PDF kiçildilir… səhifə ${i}/${n}`;render();
+    const p=await pdf.getPage(i),c=await p.getTextContent(),t=c.items.map(x=>x.str).join(' ');pt.push(t);text+=`\n=== SƏHİFƏ ${i} ===\n`+t;
+    const w=p.getViewport({scale:1}).width,v=p.getViewport({scale:Math.min(2,1400/w)}),cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;
+    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await p.render({canvasContext:g,viewport:v}).promise;
+    let b=await toJpg(cv,.78);if(b.size>MAXB)b=await toJpg(cv,.5);pages.push(b);cv.width=cv.height=0;
+  }
+  return {text:text.trim(),pages,total:pdf.numPages,pt};
+}
+async function pdfRead(f){
+  await loadPdf();const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,n=Math.min(pdf.numPages,MAXP);let text='';const images=[];
+  const pt=[];for(let i=1;i<=n;i++){const p=await pdf.getPage(i),c=await p.getTextContent(),t=c.items.map(x=>x.str).join(' ');pt.push(t);text+=`\n=== SƏHİFƏ ${i} ===\n`+t}
+  if(text.replace(/\s/g,'').length<80*n){for(let i=1;i<=Math.min(n,MAXI);i++){busy=`Səhifə ${i}/${Math.min(n,MAXI)} hazırlanır…`;render();const p=await pdf.getPage(i),w=p.getViewport({scale:1}).width,v=p.getViewport({scale:Math.min(2,1250/w)}),cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;await p.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;images.push(await toJpg(cv))}}
+  return {text:text.trim(),images,pt,n};
+}
+const PROMPT=`You read Azerbaijani/Russian/English business documents and customer requests (sorğu, WhatsApp message, price list, handwritten list): kommersiya təklifi, alqı-satqı müqaviləsi, qiymət razılaşma protokolu, təhvil-təslim aktı, hesab-faktura, qaimə, invoice.
+Our own side is NetaGroup MMC / "Fiziki şəxs Seyidov Emil" (we usually are the seller). NEVER return our details as the company: return the OTHER party (the customer/buyer; if we are the buyer, the supplier).
+Return ONLY one JSON object, no prose:
+{"docType":"teklif|muqavile|protokol|akt|faktura|diger","number":"","date":"YYYY-MM-DD","pages":[{"page":1,"type":"teklif|muqavile|protokol|akt|faktura|diger"}],"docs":[{"type":"teklif|muqavile|protokol|akt|faktura|diger","number":"","date":"YYYY-MM-DD"}],"items":[{"brand":"","name":"","qty":0,"unit":"ədəd","price":0}],"subtotal":0,"vat":0,"total":0,"company":{"name":"","voen":"","phone":"","address":"","director":"","bank":"","bankCode":"","bankVoen":"","swift":"","account":"","corrAccount":""},"confidence":"high|medium|low","notes":""}
+pages: one entry for EACH page of the file (pages are marked "=== SƏHİFƏ N ===" in the text, or are the attached images in order 1..N); type = which document that page belongs to. Look at every page's title: "Qiymət razılaşma protokolu" = protokol, "Təhvil-təslim aktı" = akt, "Hesab-faktura"/"E-qaimə" = faktura, "Müqavilə" = muqavile, "Kommersiya təklifi" = teklif.
+docs: EVERY separate document found in the file, in order. One file often contains several documents together (e.g. müqavilə + qiymət razılaşma protokolu + təhvil-təslim aktı + hesab-faktura): list each one with its own number and date. docType = the main one.
+HANDWRITTEN NOTES / SHORT REQUESTS (very common): read them like an Azerbaijani salesman would.
+- "Espa 1x 300 AZN" = brand "Espa", name "" (no model given), qty 1, unit "ədəd", price 300. "1x", "2x", "x3", "3 ədəd", "3 əd", "3 шт" are QUANTITIES. "300 AZN", "300 azn", "300 ₼", "300 man" are the UNIT PRICE. Never put quantity or price text into name.
+- Units: write them in Azerbaijani: ədəd (x, əd, шт, pcs), kq (kg, кг), litr (l, lt, л), metr (m, м), m², m³, dəst (komplekt, set), paket, rulon, kisə, ton. Default "ədəd".
+- Words like "Alıcı:", "Alici:", "Müştəri:", "Firma:", "Şirkət:", "Kimə:", "Buyer:" are LABELS. company.name = only what follows the label (e.g. "Alıcı: Grow MMC" → "Grow MMC"). Never return the label word itself, and do not misread "Alıcı" as a person's name.
+- Fix obvious handwriting misreads of common brands: Espa, Marsu, Pedrollo, Grundfos, Wilo, DAB, Shimge, Purity, Lowara, Shemex, Grandfar, Coelbo, Calpeda, Ebara, Leo, Aquario.
+- Prices written in requests/price lists are WITHOUT ƏDV unless the text explicitly says "ƏDV daxil" / "ƏDV-li"; only then divide by 1.18.
+items: EVERY row of the goods/services table (products, pumps, valves, installation/montaj services), one object per row. Never leave items empty if the document has a table of goods or services.
+Rules: copy names, VÖEN and account numbers exactly as written (keep Azerbaijani letters). price = unit price WITHOUT ƏDV (see the rule about ƏDV below). brand = the manufacturer brand if shown or obvious from the model (e.g. Pedrollo, Grundfos, Espa, Shimge, Marsu, Lowara…), else ""; name = model/description without the brand, keep technical details (power, head, flow) if written. Empty string or 0 when absent. confidence "low" if the image is blurry or numbers are unsure. notes: one short Azerbaijani sentence only if something needs the user's attention, else "".`;
+const ITEMS_PROMPT=`From this Azerbaijani business document return ONLY JSON {"items":[{"brand":"","name":"","qty":0,"unit":"ədəd","price":0}]} listing EVERY row (in handwritten notes "1x"/"2x" = quantity, "300 AZN" = unit price, never part of name) of the goods/services table. price = unit price without ƏDV (divide VAT-inclusive prices by 1.18). brand = manufacturer brand if known, else ""; name = model/description without the brand.`;
+async function ask(input,opts){
+  const r=await sample(input,opts),t=String((r&&r.text)||''),m=t.match(/\{[\s\S]*\}/);let v=null;
+  try{v=JSON.parse(m?m[0]:t)}catch(_){v=null}
+  return {v:v&&typeof v==='object'?v:null,trunc:!!(r&&r.truncated)};
+}
+const LBL=/^\s*(al[ıi1]c[ıi1]|alice|alici|sat[ıi1]c[ıi1]|təchizatçı|techizatci|seller|supplier|поставщик|продавец|müştəri|musteri|mushteri|firma|şirkət|sirket|kimə|kime|buyer|customer|покупатель|заказчик)\s*[:;\-–.]\s*/i;
+const cleanCo=n=>String(n||'').replace(LBL,'').trim();
+const cleanName=n=>String(n||'').replace(/\b\d+(?:[.,]\d+)?\s*(azn|manat|man|₼)\b\.?/gi,'').replace(/(^|\s)(\d+\s*[x×х]|[x×х]\s*\d+)(?=\s|$)/gi,' ').replace(/\s{2,}/g,' ').trim();
+const UN={'ədəd':['ədəd','eded','əd','ed','x','шт','pcs','pc','ad','adet'],'kq':['kq','kg','кг','kilogram'],'litr':['litr','l','lt','л','liter','litre'],'metr':['metr','m','м','metre','meter'],'m²':['m2','m²','kv.m','kvm','м2'],'m³':['m3','m³','kub','м3'],'dəst':['dəst','dest','komplekt','set','компл'],'paket':['paket','pak'],'rulon':['rulon'],'kisə':['kisə','kise','meşok'],'ton':['ton','t','т']};
+function normUnit(u){u=lc(u).replace(/\.$/,'');if(!u)return 'ədəd';for(const k in UN)if(UN[k].includes(u))return k;return u}
+function normEx(v){
+  v=v&&typeof v==='object'?v:{};const c=v.company&&typeof v.company==='object'?v.company:{},S=x=>typeof x==='string'||typeof x==='number'?String(x).trim():'';
+  const co={};['name','voen','phone',...REK.map(r=>r[0])].forEach(k=>co[k]=S(c[k]));co.voen=co.voen.replace(/\s/g,'');co.name=cleanCo(co.name);
+  const pages=(Array.isArray(v.pages)?v.pages:[]).slice(0,40).map(p=>({page:Math.round(num(p&&p.page)),type:DOCN[p&&p.type]?p.type:''}));
+  const parts=(Array.isArray(v.docs)?v.docs:[]).slice(0,12).map(p=>({type:DOCN[p&&p.type]?p.type:'diger',number:S(p&&p.number),date:/^\d{4}-\d{2}-\d{2}$/.test(S(p&&p.date))?S(p.date):''}));
+  return {pages,parts,docType:DOCN[v.docType]?v.docType:'diger',number:S(v.number),date:/^\d{4}-\d{2}-\d{2}$/.test(S(v.date))?S(v.date):'',company:co,
+    items:(Array.isArray(v.items)?v.items:[]).slice(0,60).map(i=>({brand:S(i&&i.brand)&&lc(S(i.brand))!=='digər'?S(i.brand):'',name:cleanName(S(i&&i.name)),qty:num(i&&i.qty)||1,unit:normUnit(S(i&&i.unit)),price:num(i&&i.price)})).filter(i=>i.name||i.price||i.brand),
+    total:num(v.total),confidence:S(v.confidence),notes:S(v.notes).slice(0,200)};
+}
+async function extract(text,images,np,sel){
+  const opts={modelTier:'default'};let input=PROMPT+`\n\nThe file has ${np||1} page(s).\n`;
+  if(text&&!images.length)input+='DOCUMENT TEXT:\n'+text.slice(0,20000);
+  else{let ok=false;try{ok=!!(await sample.limits()).images}catch(_){}if(!ok)throw new Error('Şəkil oxuma bu baxışda mümkün deyil');opts.images=images.slice(0,MAXI);input+=sel?`The attached images are pages ${sel.map(i=>i+1).join(', ')} of ${np} (the most informative ones). Fill "pages" only for these.`:'The document pages are attached as images, in page order (image 1 = page 1).'+(text?'\nPartial text:\n'+text.slice(0,4000):'')}
+  let v,trunc;try{({v,trunc}=await ask(input,opts))}catch(err){if(!(opts.images&&opts.images.length>4))throw err;opts.images=opts.images.slice(0,4);({v,trunc}=await ask(input,opts))}
+  if(!v){({v,trunc}=await ask(input+'\nKeep it compact: omit nothing important, no extra whitespace.',opts))}
+  if(!v)throw new Error('Cavab oxunmadı, yenidən cəhd edin');
+  if(!(Array.isArray(v.items)&&v.items.length)&&(trunc||num(v.total)>0||num(v.subtotal)>0)){
+    try{const r2=await ask(ITEMS_PROMPT+input.slice(PROMPT.length),opts);if(r2.v&&Array.isArray(r2.v.items))v.items=r2.v.items}catch(_){}
+  }
+  return normEx(v);
+}
+async function small(b,max=1000,q=.72){const bm=await createImageBitmap(b),k=Math.min(1,max/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return toJpg(cv,q)}
+const CLS=(a,b,n)=>`These images are pages ${a}–${b} of a ${n}-page scanned Azerbaijani business file (image 1 = page ${a}). For EACH page say which document it belongs to by reading its heading.
+Types: teklif (Kommersiya təklifi), muqavile (Alqı-satqı müqaviləsi and its continuation pages, incl. "Tərəflərin rekvizitləri"), protokol (Qiymət razılaşma(sı) protokolu — often headed "...saylı müqaviləyə Əlavə №1 ... Qiymət razılaşması PROTOKOLU": that is protokol, NOT muqavile), akt (Təhvil-təslim aktı), faktura (Hesab-faktura / Invoice / E-qaimə), diger.
+Return ONLY JSON: {"pages":[{"page":${a},"type":"..."}]} with exactly ${b-a+1} entries.`;
+async function classify(images){
+  const out=[],n=images.length;
+  for(let s0=0;s0<n;s0+=4){
+    const part=images.slice(s0,s0+4),a=s0+1,b=s0+part.length;busy=`Səhifələr tanınır… ${a}–${b} / ${n}`;render();
+    const sm=[];for(const im of part)sm.push(await small(im));
+    try{const {v}=await ask(CLS(a,b,n),{modelTier:'default',images:sm});(v&&Array.isArray(v.pages)?v.pages:[]).forEach(p=>{const k=Math.round(num(p&&p.page))-1;if(k>=s0&&k<s0+part.length&&DOCN[p.type])out[k]=p.type})}catch(_){}
+  }
+  for(let i=0;i<n;i++)out[i]=out[i]||'';return out;
+}
+function pickPages(types){
+  const pr=['faktura','protokol','teklif'],idx=[];
+  pr.forEach(t=>types.forEach((x,i)=>{if(x===t&&idx.length<3&&!idx.includes(i))idx.push(i)}));
+  const mq=types.map((x,i)=>x==='muqavile'?i:-1).filter(i=>i>=0);if(mq.length&&idx.length<4)idx.push(mq[mq.length-1]);
+  types.forEach((x,i)=>{if(idx.length<4&&!idx.includes(i))idx.push(i)});
+  return idx.sort((a,b)=>a-b);
+}
+async function readText(tx){if(!draft||busy)return;review=null;busy='Claude mətni oxuyur…';render();
+  try{const r=await extract(tx.trim(),[],1);review=r;busy=null;pasteOn=false;pasteTxt='';applyRev(true)}catch(err){busy=null;render();toast('Alınmadı: '+((err&&(err.message||err.code))||'xəta'))}}
+async function handleFiles(list){
+  const files=[...list];if(!files.length||!draft)return;if(busy){toast('Əvvəlki sənəd hələ oxunur');return}
+  review=null;busy='Fayl yüklənir…';render();
+  try{
+    let text='',images=[],ids=[],kind='img',pt=[],np=0;
+    for(const f of files){
+      if((f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))&&f.size>MAXB){
+        const r=await pdfBig(f);busy='Kiçildilmiş səhifələr saxlanır…';render();
+        for(const b of r.pages)ids.push((await assets.upload(b)).id);
+        pt.push(...r.pt);np+=r.pages.length;text+=r.text+'\n';if(r.text.replace(/\s/g,'').length<80*r.pages.length)images.push(...r.pages.slice(0,MAXI));
+        toast(`PDF ${(f.size/1048576).toFixed(0)} MB idi — ${r.pages.length} səhifə kiçildilib saxlandı`+(r.total>MAXP?` (ilk ${MAXP} səhifə)`:''));
+      }
+      else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name||'')){kind='pdf';ids.push((await assets.upload(f)).id);busy='PDF oxunur…';render();const r=await pdfRead(f);pt.push(...r.pt);np+=r.n;text+=r.text+'\n';images.push(...r.images)}
+      else{np++;pt.push('');if(!/^image\//.test(f.type||'')&&!/\.(jpe?g|png|heic|webp)$/i.test(f.name||''))throw new Error('Yalnız PDF və şəkil faylları');const b=await shrink(f);ids.push((await assets.upload(b)).id);images.push(b)}
+    }
+    const e={ids,name:files.length>1?'Skan · '+files.length+' şəkil':(files[0].name||'Skan'),kind,docType:'diger',number:'',date:'',addedAt:new Date().toISOString()};
+    draft.files=draft.files||[];draft.files.push(e);
+    let ctypes=[],sel=null;
+    if(images.length>1){ctypes=await classify(images);sel=pickPages(ctypes)}
+    busy='Claude sənədi oxuyur…';render();
+    const r=await extract(text.trim(),sel?sel.map(i=>images[i]):images,np,sel);
+    const kw=pt.map(kwType);
+    e.docType=r.docType;e.number=r.number;e.date=r.date;const pm=[];for(let i=0;i<np;i++){const mp=r.pages.find(p=>p.page===i+1);pm.push(kw[i]||ctypes[i]||(!sel&&mp&&mp.type)||'')}
+    for(let i=1;i<pm.length;i++)if(!pm[i]&&pm[i-1])pm[i]=pm[i-1];
+    const found=[...new Set([r.docType,...r.parts.map(p=>p.type),...pm].filter(t=>t&&t!=='diger'))];
+    found.forEach(t=>{if(!r.parts.some(p=>p.type===t))r.parts.push({type:t,number:'',date:''})});
+    r.pageMap=pm;e.parts=r.parts;e.pageMap=pm;draft.docs=draft.docs||{};found.forEach(t=>{if(DOCS[t])draft.docs[t]=true});
+    review=r;busy=null;applyRev(true);
+  }catch(err){busy=null;render();toast('Alınmadı: '+((err&&(err.message||err.code))||'xəta'))}
+}
+function applyRev(){
+  const r=review,d=draft;if(!r||!d)return;const c=r.company;
+  r.undo=clone({customer:d.customer,voen:d.voen,phone:d.phone,rek:d.rek||{},items:d.items});
+  const put=(o,k,v)=>{if(v&&!String(o[k]||'').trim())o[k]=v};
+  put(d,'customer',c.name);put(d,'voen',c.voen);put(d,'phone',c.phone);d.rek=d.rek||{};REK.forEach(([k])=>put(d.rek,k,c[k]));
+  r.itemsSet=false;if(r.items.length&&!d.items.some(i=>i.name||num(i.sell))){d.items=r.items.map(i=>({brand:i.brand||'',name:i.name,qty:i.qty,unit:i.unit||'ədəd',buy:'',sell:i.price||''}));r.itemsSet=true}
+  r.applied=true;render();toast('Forma dolduruldu — yoxlayın');
+}
+function undoRev(){const r=review,d=draft;if(!r||!r.undo||!d)return;Object.assign(d,clone(r.undo));review=null;render();toast('Geri qaytarıldı')}
+function prodFill(k){const it=draft.items[k];if(!it||!it.name)return;const ps=prodAgg(),p=ps.find(x=>lc(x.brand+' '+x.name)===lc(it.brand+' '+it.name))||ps.find(x=>lc(x.name)===lc(it.name));if(!p)return;
+  let ch=false;if(it.brand!==p.brand){it.brand=p.brand;ch=true}if(!num(it.buy)&&p.lastBuy){it.buy=p.lastBuy;ch=true}if(!num(it.sell)&&p.lastSell){it.sell=p.lastSell;ch=true}if(!it.supplier&&p.lastSup){it.supplier=p.lastSup;ch=true}if(ch){render();toast('Son qiymətlər yazıldı')}}
+function custFill(){
+  const n=String(draft.customer||'').trim().toLocaleLowerCase('az');if(!n)return;
+  const c=customers.find(x=>String(x.name).toLocaleLowerCase('az')===n);if(!c)return;
+  if(!draft.voen&&c.voen)draft.voen=c.voen;if(!draft.phone&&c.phone)draft.phone=c.phone;draft.rek=draft.rek||{};REK.forEach(([k])=>{if(!draft.rek[k]&&c.rek&&c.rek[k])draft.rek[k]=c.rek[k]});render();toast('Müştəri məlumatları dolduruldu');
+}
+async function saveCust(d){
+  if(mode!=='db'||!d.customer)return;
+  const key=keyOf(d.customer,d.voen);
+  const old=customers.find(c=>c.id===key)||{},rek={...(old.rek||{})};REK.forEach(([k])=>{if(d.rek&&d.rek[k])rek[k]=d.rek[k]});
+  try{await db.collection('musteriler').doc(key).set({name:d.customer,voen:d.voen||old.voen||'',phone:d.phone||old.phone||'',rek,updatedAt:new Date().toISOString()})}catch(_){}
+}
+function keyOf(name,voen){const t={'ə':'e','ö':'o','ü':'u','ğ':'g','ı':'i','ş':'s','ç':'c','İ':'i'};return /^\d{10}$/.test(voen||'')?'v'+voen:'n-'+(String(name||'').toLocaleLowerCase('az').replace(/[əöüğışçİ]/g,c=>t[c]||c).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'x')}
+async function saveSup(d){
+  const ns=[...new Set([...(d.items||[]).map(i=>supOf(d,i)),...(d.payOut||[]).map(p=>String(p.supplier||'').trim())].filter(n=>n&&n!=='—'))];
+  for(const n of ns){if(suppliers.some(x=>lc(x.name)===lc(n)))continue;const rec={name:n,voen:'',phone:'',rek:{},note:'',updatedAt:new Date().toISOString()};
+    if(mode==='db'){try{await db.collection('techizatcilar').doc(keyOf(n,'')).set(rec)}catch(_){}}else suppliers.push(rec)}
+}
+async function persist(d){
+  if(mode==='db'){const{id,...body}=d;await db.doc('isler/'+d.id).set(body);if(!jobs.some(x=>x.id===d.id)){jobs=sortJ([...(demo?[]:jobs),d]);demo=false}else jobs=sortJ(jobs.map(x=>x.id===d.id?d:x))}
+  else jobs=sortJ([...jobs.filter(x=>x.id!==d.id),d]);
+}
+async function save(){
+  const d=clone(draft);d.customer=d.customer.trim();if(!d.customer){toast('Müştəri adını yazın');return}
+  d.items=d.items.filter(i=>i.name||num(i.sell));d.expenses=d.expenses.filter(e=>num(e.amount));
+  d.items.forEach(i=>['qty','buy','sell'].forEach(k=>i[k]=num(i[k])));d.expenses.forEach(e=>e.amount=num(e.amount));['payIn','payOut','invoices'].forEach(k=>{d[k]=(d[k]||[]).filter(p=>num(p.amount)).map(p=>({...p,amount:num(p.amount)}))});d.items.forEach(i=>{i.supplier=String(i.supplier||'').trim();i.unit=normUnit(i.unit)});d.customer=cleanCo(d.customer);
+  d.paid=d.payIn.reduce((a,p)=>a+p.amount,0);d.supPaid=0;d.supplier='';
+  const smp=demo&&/^s\d$/.test(d.id||'');if(!d.id||smp){d.id='j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(smp)d.no=nextNo()}
+  delete d._q;delete d._scan;d.updatedAt=new Date().toISOString();autoClose(d);
+  try{await persist(d);saveCust(d);saveSup(d);toast(mode==='db'?'Yadda saxlanıldı':'Sınaq rejimi: yalnız bu baxışda')}catch(e){toast('Saxlamaq olmadı');return}
+  const ag=afterGen;afterGen=null;draft=null;cur=d.id;go('detail');if(ag){openGen(ag==='auto'?null:ag);if(Array.isArray(ag))makeDocs()}
+}
+async function quick(fn,noAuto){const j=jobs.find(x=>x.id===cur);if(!j)return;const d=clone(j);fn(d);if(!noAuto){const r=autoClose(d);if(r)setTimeout(()=>toast(r===1?'Hər şey tamamlandı — iş bağlandı ✓':'Hələ tamamlanmayıb — iş yenidən açıldı'),2700)}
+  if(demo&&/^s\d$/.test(d.id)){jobs=jobs.map(x=>x.id===d.id?d:x);render();return}
+  try{await persist(d)}catch(_){toast('Saxlamaq olmadı')}render()}
+async function del(){
+  const j=jobs.find(x=>x.id===cur);if(!j)return;if(!delArm){delArm=true;render();return}
+  if(mode==='db'&&!(demo&&/^s\d$/.test(j.id))){try{await db.doc('isler/'+j.id).delete()}catch(_){toast('Silmək olmadı');return}}
+  jobs=jobs.filter(x=>x.id!==j.id);toast('İş silindi');go('list');
+}
+function reportText(){const s=total(monthJobs(month));return [`NetaGroup MMC — ${mName(month)} hesabatı`,`Satış (ƏDV-siz): ${money(s.sale)}`,`Satışda ƏDV: ${money(s.saleVat)}`,`Alış: ${money(s.buy)}`,`Alışda ƏDV: ${money(s.buyVat)}`,`Ödəniləcək ƏDV: ${money(s.vatPay)}`,`Təklif üzrə xərclər: ${money(s.exp)}`,`Mənfəət vergisi (təxmini): ${money(s.ptax)}`,`Təkliflərdən qazanc: ${money(s.net)}`,`Ümumi xərclər: ${money(gxSum(month))}`,`Ayın xalis qazancı: ${money(s.net-gxSum(month))}`,'',...monthJobs(month).map(j=>{const c=calc(j);return `${j.no} · ${dmy(j.date)} · ${j.customer} · satış ${money(c.sale)} · qazanc ${money(c.net)}`})].join('\n')}
+function csv(){const f=n=>(Math.round(n*100)/100).toFixed(2).replace('.',','),cell=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const head=['Təklif №','Tarix','Müştəri','Mərhələ','Satış ƏDV-siz','ƏDV','Cəmi','Alış','Alış ƏDV','Xərclər','Mənfəət vergisi','Xalis qazanc','Ödənilib','Borc'];
+  return '﻿'+[head,...monthJobs(month).map(j=>{const c=calc(j);return [j.no,dmy(j.date),j.customer,ST[j.status],f(c.sale),f(c.saleVat),f(c.total),f(c.buy),f(c.buyVat),f(c.exp),f(c.ptax),f(c.net),f(c.paid),f(c.debt)]}),[],['Ümumi xərclər'],...gxMonth(month).map(e=>[dmy(e.date),e.cat,e.note||'',f(num(e.amount))]),['','','Cəmi',f(gxSum(month))]].map(r=>r.map(cell).join(';')).join('\r\n')}
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-go],[data-open],[data-act],[data-fil],[data-dfil],[data-cust],[data-sup]');if(!t)return;
+  if(t.dataset.cust){curC=t.dataset.cust;go('cust');return}
+  if(t.dataset.sup){curS=t.dataset.sup;go('sup');return}
+  if(t.dataset.dfil){dfil=t.dataset.dfil;render();return}
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.open){cur=t.dataset.open;go('detail');return}
+  if(t.dataset.fil){fil=t.dataset.fil;render();return}
+  const a=t.dataset.act,x=+t.dataset.x;
+  if(a==='new'){draft=newJob();go('form')}
+  else if(a==='search'){fil='act';go('list');setTimeout(()=>{const i=document.getElementById('q');if(i)i.focus()},50)}
+  else if(a==='debts'){fil='debt';go('list')}
+  else if(a==='edit'||a==='addexp'){draft=prep(clone(jobs.find(j=>j.id===cur)));if(a==='addexp')draft.expenses.push({type:'Taksi',amount:'',note:''});go('form');if(a==='addexp')setTimeout(()=>{const n=document.querySelectorAll('[data-k=amount]');n.length&&n[n.length-1].focus()},60)}
+  else if(a==='cancel'){draft=null;review=null;busy=null;pasteOn=false;pasteTxt='';go(cur&&jobs.some(j=>j.id===cur)?'detail':'home')}
+  else if(a==='addi'){draft.items.push({brand:'',name:'',qty:1,buy:'',sell:''});render()}
+  else if(a==='rmi'){draft.items.splice(x,1);render()}
+  else if(a==='adde'){draft.expenses.push({type:'Taksi',amount:'',note:''});render()}
+  else if(a==='rme'){draft.expenses.splice(x,1);render()}
+  else if(a==='etype'){draft.expenses[x].type=t.dataset.t;render()}
+  else if(a==='save'){afterGen=null;save()}
+  else if(a==='savegen'){afterGen=draft&&draft._q?['teklif']:'auto';save()}
+  else if(a==='hub')openPick('gen');
+  else if(a==='pick')openPick(t.dataset.p);
+  else if(a==='pkgo')pickGo(t.dataset.x2);
+  else if(a==='newq'){draft=newJob();draft._q=1;go('form')}
+  else if(a==='dtab'){dtab=t.dataset.p;render()}
+  else if(a==='hubnew'){modal.hidden=true;modal.innerHTML='';pk=null;draft=newJob();draft._q=1;draft._scan=1;go('form')}
+  else if(a==='hubpick'){modal.hidden=true;modal.innerHTML='';cur=t.dataset.x2;go('detail');openGen(['muqavile','protokol','akt','faktura'])}
+  else if(a==='apply')applyRev();
+  else if(a==='paste'){const tx=document.getElementById('ptx');if(tx)pasteTxt=tx.value;pasteOn=!pasteOn;render()}
+  else if(a==='readtx'){const tx=document.getElementById('ptx');pasteTxt=tx?tx.value:'';if(!pasteTxt.trim()){toast('Mətni yapışdırın');return}readText(pasteTxt)}
+  else if(a==='addp'){const k=PA[t.dataset.p];draft[k]=draft[k]||[];draft[k].push(newPay(t.dataset.p,draft));render()}
+  else if(a==='rmp'){draft[PA[t.dataset.p]].splice(x,1);render()}
+  else if(a==='qpay'){openQ(t.dataset.p)}
+  else if(a==='qexp')openQ('exp');
+  else if(a==='rmpur'){if(!confirmArm('pur'+x)){toast('Silmək üçün yenidən basın');return}quick(d=>{d.purchases=(d.purchases||[]).filter((_,i)=>i!==x)})}
+  else if(a==='qside'){qp.side=t.dataset.p;qp.e=newPay(qp.side,prep(clone(jobs.find(j=>j.id===cur))));drawQ()}
+  else if(a==='qsave')saveQ();
+  else if(a==='qet'){readQ();qp.e.type=t.dataset.t;drawQ()}
+  else if(a==='newfor'){const c=custAgg().find(x=>lc(x.name)===lc(curC));draft=newJob();if(c){draft.customer=c.name;draft.voen=c.voen;draft.phone=c.phone;draft.rek={...c.rek}}go('form')}
+  else if(a==='custdocs'){SQ.dq=curC;dfil='all';go('docs')}
+  else if(a==='cpent'){const c=(t.dataset.x==='c'?custAgg():supAgg()).find(x=>lc(x.name)===lc(t.dataset.x==='c'?curC:curS));if(c){try{await navigator.clipboard.writeText([c.name,c.voen?'VÖEN: '+c.voen:'',c.phone?'Tel: '+c.phone:'',...REK.filter(([k])=>c.rek[k]).map(([k,tt])=>tt+': '+c.rek[k])].filter(Boolean).join('\n'));toast('Rekvizitlər kopyalandı')}catch(_){toast('Kopyalamaq olmadı')}}}
+  else if(a==='addsup'){const n=document.getElementById('ns').value.trim();if(!n){toast('Adı yazın');return}const rec={name:n,voen:document.getElementById('nv').value.trim(),phone:document.getElementById('nph').value.trim(),rek:{},note:'',updatedAt:new Date().toISOString()};
+    if(mode==='db'){try{await db.collection('techizatcilar').doc(keyOf(n,rec.voen)).set(rec)}catch(_){toast('Saxlamaq olmadı');return}}else suppliers.push(rec);suppliers=suppliers.some(x=>lc(x.name)===lc(n))?suppliers:[...suppliers,rec];toast('Təchizatçı əlavə olundu');render()}
+  else if(a==='undo')undoRev();
+  else if(a==='setitems'&&review&&draft){draft.items=review.items.map(i=>({brand:i.brand,name:i.name,qty:i.qty,unit:i.unit||'ədəd',buy:'',sell:i.price||''}));review.itemsSet=true;render();toast('Məhsullar yazıldı')}
+  else if(a==='norev'){review=null;render()}
+  else if(a==='rmf'){draft.files.splice(x,1);review=null;render()}
+  else if(a==='adddoc'){draft=prep(clone(jobs.find(j=>j.id===cur)));draft._scan=1;go('form')}
+  else if(a==='cprek'){const j=jobs.find(z=>z.id===cur);try{await navigator.clipboard.writeText([j.customer,j.voen?'VÖEN: '+j.voen:'',...REK.filter(([k])=>j.rek&&j.rek[k]).map(([k,t])=>t+': '+j.rek[k])].filter(Boolean).join('\n'));toast('Rekvizitlər kopyalandı')}catch(_){toast('Kopyalamaq olmadı')}}
+  else if(a==='del')del();
+  else if(a==='setst')quick(d=>{d.status=t.dataset.s;d.reopen=t.dataset.s!=='bagli';if(t.dataset.s==='bagli'){d.closedAt=today();d.closedBy='manual'}else delete d.closedBy},true);
+  else if(a==='closejob')quick(d=>{d.status='bagli';d.reopen=false;d.closedAt=today();d.closedBy='manual'},true);
+  else if(a==='reopen')quick(d=>{d.status='tehvil';d.reopen=true;delete d.closedAt;delete d.closedBy},true);
+  else if(a==='qedit'){if(e.target.closest('a'))return;openQEdit(t.dataset.p,x)}
+  else if(a==='qdel')delQ();
+  else if(a==='expch')openExpCh();
+  else if(a==='expjob'){modal.hidden=true;modal.innerHTML='';openPick('exp')}
+  else if(a==='gxnew')openGx();
+  else if(a==='gxopen')openGx(t.dataset.x2);
+  else if(a==='gxcat'){readGx();gx.e.cat=t.dataset.t;drawGx()}
+  else if(a==='gxsave')saveGx();
+  else if(a==='gxdel')delGx();
+  else if(a==='tgdoc')quick(d=>{d.docs=d.docs||{};d.docs[t.dataset.d]=!d.docs[t.dataset.d]});
+  else if(a==='quote')openGen(['teklif']);
+  else if(a==='gen')openGen();
+  else if(a==='gsel'){readGen();gp.rkOpen=!!(document.querySelector('.rekg')||{}).open;const k=t.dataset.p;gp.sel=gp.sel.includes(k)?gp.sel.filter(x=>x!==k):[...gp.sel,k];drawGen()}
+  else if(a==='gmake')makeDocs();
+  else if(a==='gdl'){const o=gp&&gp.out[x];if(o)dlBlob(o.name,o.blob)}
+  else if(a==='bkx')doBackup('x');else if(a==='bkj')doBackup('j');
+  else if(a==='savenums'){settings={...settings,lastQuote:num(document.getElementById('n_q').value),lastContract:num(document.getElementById('n_c').value),lastInvoice:num(document.getElementById('n_i').value)};if(mode==='db'){try{await db.doc('ayar/esas').set(settings)}catch(_){toast('Saxlamaq olmadı');return}}toast('Nömrələr saxlandı');render()}
+  else if(a==='close'){modal.hidden=true;modal.innerHTML='';qp=null;gp=null;pk=null;gx=null}
+  else if(a==='pm'){month=shiftM(month,-1);render()}else if(a==='nm'){month=shiftM(month,1);render()}
+  else if(a==='copy'){try{await navigator.clipboard.writeText(reportText());toast('Hesabat kopyalandı')}catch(_){toast('Kopyalamaq olmadı')}}
+  else if(a==='csv'){try{await downloads.save({filename:'NetaGroup-hesabat-'+month+'.csv',data:csv()})}catch(_){toast('Yükləmə alınmadı')}}
+  else if(a==='saveSet'){settings={vat:num(document.getElementById('sv').value),tax:num(document.getElementById('stx').value)};if(mode==='db'){try{await db.doc('ayar/esas').set(settings)}catch(_){toast('Saxlamaq olmadı')}}toast('Faizlər yeniləndi');render()}
+});
+modal.addEventListener('click',e=>{if(e.target===modal){modal.hidden=true;modal.innerHTML='';qp=null}});
+modal.addEventListener('change',e=>{if(e.target.dataset.up==='buyscan'){buyScan(e.target.files[0]);e.target.value=''}if(e.target.dataset.up==='pay'){payScan(e.target.files[0]);e.target.value=''}if(e.target.dataset.up==='rek'){rekScan(e.target.files[0]);e.target.value=''}if(e.target.dataset.up==='gxfile'){gxFile(e.target.files[0]);e.target.value=''}});
+let mamP=null;const loadMammoth=()=>mamP||(mamP=loadScript(CDN+'mammoth/1.6.0/mammoth.browser.min.js').catch(e=>{mamP=null;throw e}));
+async function rekScan(f){if(!f||!gp)return;readGen();gp.rkOpen=true;gp.busy='Rekvizit faylı oxunur…';drawGen();
+  try{let text='',images=[];const nm=f.name||'';
+    if(/\.docx$/i.test(nm)){await loadMammoth();text=(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+    else if(f.type==='application/pdf'||/\.pdf$/i.test(nm)){const r=await pdfRead(f);text=r.text;images=r.images.slice(0,3)}
+    else images=[await shrink(f)];
+    const {v}=await ask(`From this document return the company's requisites (rekvizitlər) as ONLY JSON {"name":"","voen":"","director":"","phone":"","address":"","bank":"","bankCode":"","bankVoen":"","swift":"","account":"","corrAccount":""}. director = full name of the head (direktor), e.g. "Əsədov Əhmədiyyə Sərvan oğlu". account = the company's own IBAN / H/H; corrAccount = bank's müxbir hesab (M/H). Ignore NetaGroup MMC / Seyidov Emil (that is us). Copy numbers exactly; "" when absent.`+(text?'\n\nTEXT:\n'+text.slice(0,12000):''),images.length&&!text.trim()?{modelTier:'default',images}:{modelTier:'default'});
+    if(!v)throw new Error('Rekvizit tapılmadı');let n=0;['voen','director','phone','address','bank','bankCode','bankVoen','swift','account','corrAccount'].forEach(k=>{const x=String(v[k]||'').trim();if(x){gp.rek[k]=k==='voen'?x.replace(/\s/g,''):x;n++}});
+    gp.busy='';drawGen();toast(n?n+' rekvizit dolduruldu — yoxlayın':'Faylda rekvizit tapılmadı');
+  }catch(err){gp.busy='';drawGen();toast('Oxunmadı: '+((err&&(err.message||err.code))||'xəta'))}}
+/* ---- ümumi xərclər ---- */
+function openExpCh(){modal.innerHTML=`<div class="qs"><h3>Xərc yaz</h3><p class="hint2" style="margin:0 0 8px">Xərc nəyə aiddir?</p>
+  <button class="hubopt" data-act="expjob"><span class="dot c-or">${I('truck')}</span><span class="mid"><b>Təklif üzrə xərc</b><small>Bir satışa aid: həmin malın taksisi, çatdırılması, yükləməsi</small></span></button>
+  <button class="hubopt" data-act="gxnew"><span class="dot c-pu">${I('wallet')}</span><span class="mid"><b>Ümumi xərc</b><small>Heç bir təklifə aid deyil: ofis üçün çay, stəkan, yol, telefon</small></span></button>
+  <div class="btns" style="grid-template-columns:1fr;margin-top:12px"><button class="btn" data-act="close">Bağla</button></div></div>`;modal.hidden=false}
+function openGx(id){const o=id&&genExp.find(e=>e.id===id);gx={e:o?{...o}:{date:today(),cat:'Ofis',amount:'',note:'',file:''},busy:''};drawGx();modal.hidden=false}
+function drawGx(){const e=gx.e,ed=!!e.id;modal.innerHTML=`<div class="qs"><h3>${ed?'Ümumi xərc':'Ümumi xərc yaz'}</h3><p class="hint2" style="margin:0 0 8px">Heç bir təklifə yazılmır, ayın qazancından çıxılır</p>
+  <div class="etype" style="margin-bottom:8px">${GEXP.map(t=>`<button class="${e.cat===t?'on':''}" data-act="gxcat" data-t="${t}">${t}</button>`).join('')}</div>
+  <div class="grp" style="box-shadow:none;background:var(--soft)"><div class="two"><label class="fl"><span>Məbləğ ₼</span><input id="gxa" inputmode="decimal" value="${esc(e.amount)}"></label><label class="fl"><span>Tarix</span><input id="gxd" type="date" value="${esc(e.date)}"></label></div><label class="fl"><span>Qeyd</span><input id="gxn" value="${esc(e.note)}" placeholder="Məs: ofis üçün çay, stəkan"></label></div>
+  ${gx.busy?`<div class="busy"><span class="spin"></span>${esc(gx.busy)}</div>`:''}
+  ${e.file?`<p class="hint2" style="margin:0 0 8px">Çek əlavə olundu ✓ <a class="open" style="display:inline;padding:0 6px" href="/_blob/${esc(e.file)}" target="_blank" rel="noopener">Aç</a></p>`:assets?`<label class="sbtn" style="flex-direction:row;justify-content:center;padding:12px;margin:6px 0">${I('cam')}Çekin şəkli (istəyə bağlı)<input type="file" data-up="gxfile" accept="image/*,application/pdf" hidden></label>`:''}
+  <div class="btns"><button class="btn" data-act="close">Bağla</button><button class="btn pri" data-act="gxsave">Saxla</button></div>
+  ${ed?`<button class="del" data-act="gxdel" style="margin-top:8px">${armK==='gx'+e.id&&Date.now()-armT<4000?'Əminsiniz? Yenidən basın':'Xərci sil'}</button>`:''}</div>`;if(!ed)setTimeout(()=>{const i=document.getElementById('gxa');if(i)i.focus()},60)}
+function readGx(){const v=id=>{const n=document.getElementById(id);return n?n.value:undefined},e=gx.e;e.amount=v('gxa')??e.amount;e.date=v('gxd')||e.date;e.note=v('gxn')??e.note}
+async function gxFile(f){if(!f||!assets)return;readGx();gx.busy='Çek saxlanır…';drawGx();try{const b=/^image\//.test(f.type||'')?await shrink(f):f;gx.e.file=(await assets.upload(b)).id}catch(_){toast('Fayl saxlanmadı')}gx.busy='';drawGx()}
+async function saveGx(){readGx();const e=gx.e;if(!num(e.amount)){toast('Məbləği yazın');return}
+  const rec={date:e.date||today(),cat:e.cat||'Digər',amount:num(e.amount),note:String(e.note||'').trim(),file:e.file||'',updatedAt:new Date().toISOString()},id=e.id||'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  if(mode==='db'){try{await db.collection('xercler').doc(id).set(rec)}catch(_){toast('Saxlamaq olmadı');return}}else{genExp=[...genExp.filter(x=>x.id!==id),{...rec,id}]}
+  modal.hidden=true;modal.innerHTML='';gx=null;toast('Ümumi xərc yazıldı');render()}
+async function delGx(){const e=gx.e;if(!confirmArm('gx'+e.id)){drawGx();return}
+  if(mode==='db'){try{await db.collection('xercler').doc(e.id).delete()}catch(_){toast('Silmək olmadı');return}}else genExp=genExp.filter(x=>x.id!==e.id);
+  modal.hidden=true;modal.innerHTML='';gx=null;toast('Xərc silindi');render()}
+const gxRow=e=>`<button class="it" data-act="gxopen" data-x2="${esc(e.id)}"><span class="av" style="background:var(--pubg,var(--soft));color:var(--pu,var(--ink))">${I(GIC[e.cat]||'wallet')}</span><span class="mid"><b>${esc(e.cat)}${e.note?' · '+esc(e.note):''}</b><small>${dmy(e.date)}${e.file?' · çek var':''}</small></span><span class="rt"><b>${money(num(e.amount))}</b></span></button>`;
+const gxList=m=>{const a=gxMonth(m).sort((x,y)=>String(y.date).localeCompare(String(x.date)));return a.length?`<div class="list">${a.map(gxRow).join('')}</div>`:'<div class="empty">Bu ay ümumi xərc yoxdur</div>'};
+let qp=null;
+function openQ(side){const j=jobs.find(x=>x.id===cur);if(!j)return;qp={side,e:side==='exp'?{type:'Taksi',amount:'',note:''}:side==='buy'?{date:today(),supplier:'',no:'',net:'',vat:'',file:''}:newPay(side,prep(clone(j))),busy:''};drawQ();modal.hidden=false}
+function openQEdit(side,k){const j=jobs.find(x=>x.id===cur);if(!j)return;const arr=side==='buy'?j.purchases:side==='exp'?j.expenses:j[PA[side]];const o=(arr||[])[k];if(!o)return;
+  qp={side,k,e:clone(o),busy:''};if(side==='exp'&&!EXP.includes(qp.e.type))qp.e.type='Digər';drawQ();modal.hidden=false}
+async function delQ(){if(!confirmArm('q'+qp.side+qp.k)){toast('Silmək üçün yenidən basın');return}const side=qp.side,k=qp.k;
+  await quick(d=>{prep(d);const key=side==='buy'?'purchases':side==='exp'?'expenses':PA[side];d[key]=(d[key]||[]).filter((_,i)=>i!==k);d.paid=(d.payIn||[]).reduce((a,p)=>a+num(p.amount),0)});modal.hidden=true;modal.innerHTML='';qp=null;toast('Silindi')}
+const qEdBtns=()=>qp&&qp.k!=null?`<button class="del" data-act="qdel" style="margin-top:8px">Sil</button>`:'';
+function drawQ(){if(qp.side==='buy'){const e=qp.e,f=(id,l,v,a='')=>`<label class="fl"><span>${l}</span><input id="${id}" value="${esc(v)}" ${a}></label>`;
+  modal.innerHTML=`<div class="qs"><h3>${qp.k!=null?'Alış qaiməsini düzəlt':'Alış qaiməsi'}</h3><p class="hint2" style="margin:0 0 8px">Təchizatçının sizə kəsdiyi e-qaimə</p>
+  ${assets&&sample?`<label class="sbtn" style="flex-direction:row;justify-content:center;padding:12px;margin:6px 0">${I('cam')}E-qaiməni skan et / yüklə<input type="file" data-up="buyscan" accept="image/*,application/pdf" hidden></label>`:''}
+  ${qp.busy?`<div class="busy"><span class="spin"></span>${esc(qp.busy)}</div>`:''}
+  <div class="grp" style="box-shadow:none;background:var(--soft)">${f('qbs','Təchizatçı',e.supplier,'list="sl2" placeholder="Firma adı"')}<datalist id="sl2">${supAgg().map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
+  <div class="two">${f('qbn','Qaimə №',e.no)}${f('qbd','Tarix',e.date,'type="date"')}</div><div class="two">${f('qbnet','Məbləğ ƏDV-siz ₼',e.net,'inputmode="decimal"')}${f('qbvat','ƏDV ₼ (boş = 18%)',e.vat,'inputmode="decimal"')}</div></div>
+  ${e.file?`<p class="hint2" style="margin:0 0 8px">Qaimə faylı əlavə olundu ✓${(e.items||[]).length?' · '+e.items.length+' mal oxundu (rəsmi adlar sənədlərə yazılacaq)':''}</p>`:''}
+  <div class="btns"><button class="btn" data-act="close">Bağla</button><button class="btn pri" data-act="qsave">Saxla</button></div>${qEdBtns()}</div>`;return}
+  if(qp.side==='exp'){const e=qp.e;modal.innerHTML=`<div class="qs"><h3>${qp.k!=null?'Xərci düzəlt':'Xərc yaz'}</h3><p class="hint2" style="margin:0 0 8px">${esc((jobs.find(x=>x.id===cur)||{}).customer||'')}</p><div class="etype" style="margin-bottom:8px">${EXP.map(t=>`<button class="${e.type===t?'on':''}" data-act="qet" data-t="${t}">${t}</button>`).join('')}</div><div class="grp" style="box-shadow:none;background:var(--soft)"><label class="fl"><span>Məbləğ ₼</span><input id="qa" inputmode="decimal" value="${esc(e.amount)}"></label><label class="fl"><span>Qeyd</span><input id="qn" value="${esc(e.note)}" placeholder="Məs: anbardan obyektə"></label></div><div class="btns"><button class="btn" data-act="close">Bağla</button><button class="btn pri" data-act="qsave">Saxla</button></div>${qEdBtns()}</div>`;if(qp.k==null)setTimeout(()=>{const i=document.getElementById('qa');if(i)i.focus()},60);return}const j=prep(clone(jobs.find(x=>x.id===cur))),e=qp.e,sd=qp.side,sl=Object.keys(calc(j).sups),c=calc(j);
+  const sel=(id,arr,v)=>`<select id="${id}">${arr.map(([a,b])=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
+  modal.innerHTML=`<div class="qs">${qp.k!=null?'':`<div class="seg">${[['in','Müştəridən'],['out','Təchizatçıya'],['inv','Qaimə']].map(([k,t])=>`<button class="${sd===k?'on':''}" data-act="qside" data-p="${k}">${t}</button>`).join('')}</div>`}
+  <h3>${qp.k!=null?'Düzəliş: ':''}${sd==='in'?'Müştəri ödənişi':sd==='out'?'Təchizatçıya ödəniş':'Kəsilən qaimə'}</h3>
+  <p class="hint2" style="margin:0 0 6px">${sd==='in'?'Qalıq alacaq: '+money(c.debt):sd==='out'?'Təchizatçılara borc: '+money(c.supDebt):'Qaimə kəsilməyib: '+money(c.uninv)}</p>
+  ${sd!=='inv'&&assets&&sample?`<label class="sbtn" style="flex-direction:row;justify-content:center;padding:12px;margin:6px 0">${I('cam')}Ödəniş sənədini skan et<input type="file" data-up="pay" accept="image/*,application/pdf" hidden></label>`:''}
+  ${qp.busy?`<div class="busy"><span class="spin"></span>${esc(qp.busy)}</div>`:''}
+  <div class="grp" style="box-shadow:none;background:var(--soft)"><div class="two"><label class="fl"><span>Tarix</span><input id="qd" type="date" value="${esc(e.date)}"></label><label class="fl"><span>Məbləğ ₼</span><input id="qa" inputmode="decimal" value="${esc(e.amount)}"></label></div>
+  ${sd==='inv'?`<div class="two"><label class="fl"><span>Qaimə №</span><input id="qno" value="${esc(e.no)}"></label><label class="fl"><span>Növ</span>${sel('qk',[['avans','Avans'],['yekun','Yekun']],e.kind)}</label></div>`:
+  `<div class="two"><label class="fl"><span>Növ</span>${sel('qt',Object.entries(PT),e.type)}</label><label class="fl"><span>Üsul</span>${sel('qm',PM.map(x=>[x,x]),e.method)}</label></div>${sd==='out'?`<label class="fl"><span>Təchizatçı</span>${sel('qs',(sl.length?sl:[e.supplier||'—']).map(x=>[x,x]),e.supplier)}</label>`:''}<label class="fl"><span>Qeyd</span><input id="qn" value="${esc(e.note||'')}"></label>`}</div>
+  ${e.file?'<p class="hint2" style="margin:0 0 8px">Ödəniş sənədi əlavə olundu ✓</p>':''}
+  <div class="btns"><button class="btn" data-act="close">Bağla</button><button class="btn pri" data-act="qsave">Saxla</button></div>${qEdBtns()}</div>`}
+function readQ(){const e=qp.e,v=id=>{const n=document.getElementById(id);return n?n.value:undefined};if(qp.side==='buy'){e.supplier=(v('qbs')||'').trim();e.no=(v('qbn')||'').trim();e.date=v('qbd')||e.date;e.net=v('qbnet');e.vat=v('qbvat');return}if(qp.side==='exp'){e.amount=v('qa');e.note=v('qn')||'';return}e.date=v('qd')||e.date;e.amount=v('qa');if(qp.side==='inv'){e.no=v('qno');e.kind=v('qk')}else{e.type=v('qt');e.method=v('qm');e.note=v('qn')||'';if(qp.side==='out')e.supplier=v('qs')}}
+async function saveQ(){readQ();const e=qp.e;if(qp.side==='buy'){if(!num(e.net)){toast('Məbləği yazın');return}if(!e.supplier){toast('Təchizatçını yazın');return}const p={date:e.date,supplier:e.supplier,no:e.no,net:num(e.net),vat:String(e.vat).trim()===''?Math.round(num(e.net)*num(settings.vat))/100:num(e.vat),file:e.file||'',items:e.items||[]};
+    const ek=qp.k;await quick(d=>{d.purchases=[...(d.purchases||[])];if(ek!=null)d.purchases[ek]=p;else d.purchases.push(p)});saveSup({items:[],payOut:[{supplier:p.supplier}]});modal.hidden=true;modal.innerHTML='';qp=null;toast(ek!=null?'Düzəliş saxlandı':'Alış qaiməsi yazıldı');return}if(!num(e.amount)){toast('Məbləği yazın');return}e.amount=num(e.amount);const side=qp.side,ek=qp.k;
+  await quick(d=>{prep(d);if(side==='exp'){const x={type:e.type,amount:e.amount,note:e.note};if(ek!=null)d.expenses[ek]=x;else d.expenses.push(x);return}if(ek!=null)d[PA[side]][ek]=e;else d[PA[side]].push(e);d.paid=d.payIn.reduce((a,p)=>a+num(p.amount),0)});modal.hidden=true;modal.innerHTML='';qp=null;toast(ek!=null?'Düzəliş saxlandı':side==='inv'?'Qaimə yazıldı':side==='exp'?'Xərc yazıldı':'Ödəniş yazıldı')}
+async function buyScan(f){if(!f||!qp)return;readQ();qp.busy='E-qaimə oxunur…';drawQ();
+  try{let b,text='';if(f.type==='application/pdf'||/\.pdf$/i.test(f.name||'')){const r=await pdfRead(f);text=r.text;b=r.images[0]}else b=await shrink(f);
+    if(!b){await loadPdf();const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,p=await pdf.getPage(1),w=p.getViewport({scale:1}).width,vp=p.getViewport({scale:Math.min(2,1400/w)}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;b=await toJpg(cv)}
+    qp.e.file=(await assets.upload(b)).id;
+    const {v}=await ask(`This is an Azerbaijani electronic invoice (e-qaimə / hesab-faktura) issued TO us (buyer: NetaGroup MMC or Fiziki şəxs Seyidov Emil) BY a supplier. Return ONLY JSON {"supplier":"","no":"","date":"YYYY-MM-DD","net":0,"vat":0,"total":0,"items":[{"name":"","qty":0,"unit":"","price":0}]}. supplier = the SELLER company name (not us), without labels like "Satıcı:". net = total without ƏDV, vat = ƏDV amount, total = with ƏDV. items = every goods line exactly as named in the invoice (full official name/code), qty, unit, unit price without ƏDV.`+(text?'\n\nTEXT:\n'+text.slice(0,12000):''),text&&text.replace(/\s/g,'').length>200?{modelTier:'default'}:{modelTier:'default',images:[await small(b,1500,.82)]});
+    if(v){const e=qp.e;if(v.supplier)e.supplier=cleanCo(String(v.supplier));if(v.no)e.no=String(v.no);if(/^\d{4}-\d{2}-\d{2}$/.test(String(v.date||'')))e.date=v.date;let net=num(v.net),vat=num(v.vat),tot=num(v.total);if(!net&&tot)net=vat?tot-vat:Math.round(tot/1.18*100)/100;if(!vat&&net&&tot)vat=Math.round((tot-net)*100)/100;if(net)e.net=net;if(vat)e.vat=vat;e.items=(Array.isArray(v.items)?v.items:[]).slice(0,60).map(i=>({name:String(i&&i.name||'').trim(),qty:num(i&&i.qty),unit:normUnit(String(i&&i.unit||'')),price:num(i&&i.price)})).filter(i=>i.name)}
+    qp.busy='';drawQ();toast('E-qaimə oxundu — yoxlayın');
+  }catch(err){qp.busy='';drawQ();toast('Oxunmadı: '+((err&&(err.message||err.code))||'xəta'))}}
+async function payScan(f){if(!f||!qp)return;readQ();qp.busy='Ödəniş sənədi oxunur…';drawQ();
+  try{let b;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name||'')){const r=await pdfRead(f);b=r.images[0];if(!b){await loadPdf();const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,p=await pdf.getPage(1),w=p.getViewport({scale:1}).width,vp=p.getViewport({scale:Math.min(2,1400/w)}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;b=await toJpg(cv)}}else b=await shrink(f);
+    qp.e.file=(await assets.upload(b)).id;
+    const {v}=await ask(`This is an Azerbaijani bank payment document (ödəniş tapşırığı, bank çıxarışı, qəbz). Our side: NetaGroup MMC / Fiziki şəxs Seyidov Emil. Return ONLY JSON {"date":"YYYY-MM-DD","amount":0,"method":"Köçürmə|Nağd|Kart","payer":"","payee":"","purpose":""}. amount = total paid amount in AZN.`,{modelTier:'default',images:[await small(b,1400,.8)]});
+    if(v){if(/^\d{4}-\d{2}-\d{2}$/.test(String(v.date||'')))qp.e.date=v.date;if(num(v.amount))qp.e.amount=num(v.amount);if(PM.includes(v.method))qp.e.method=v.method;const pp=String(v.purpose||'').slice(0,120);if(pp&&qp.side!=='inv')qp.e.note=pp;
+      if(qp.side==='out'&&v.payee){const sl=Object.keys(calc(jobs.find(x=>x.id===cur)).sups),m=sl.find(n=>lc(v.payee).includes(lc(n).replace(/\s*(mmc|qsc|asc)\s*$/,''))||lc(n).includes(lc(v.payee)));if(m)qp.e.supplier=m}}
+    qp.busy='';drawQ();toast('Ödəniş sənədi oxundu — yoxlayın');
+  }catch(err){qp.busy='';drawQ();toast('Oxunmadı: '+((err&&(err.message||err.code))||'xəta'))}}
+function onInput(e){
+  const t=e.target;
+  if(LIVE[t.id]){SQ[t.id]=t.value;const [cid,fn]=LIVE[t.id],r=document.getElementById(cid);if(r)r.innerHTML=fn();return}
+  if(!draft||view!=='form')return;const k=t.dataset.k;
+  if(t.dataset.f)draft[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;
+  else if(t.dataset.i!=null&&k)draft.items[+t.dataset.i][k]=t.value;
+  else if(t.dataset.e!=null&&k)draft.expenses[+t.dataset.e][k]=t.value;
+  else if(t.dataset.d)draft.docs[t.dataset.d]=t.checked;
+  else if(t.dataset.r){draft.rek=draft.rek||{};draft.rek[t.dataset.r]=t.value}
+  else if(t.dataset.p&&k){const arr=draft[PA[t.dataset.p]];if(arr&&arr[+t.dataset.x])arr[+t.dataset.x][k]=t.value}
+  const l=document.getElementById('live');if(l)l.innerHTML=liveHtml(calc(draft));
+}
+app.addEventListener('input',onInput);app.addEventListener('change',e=>{const t=e.target;if(t.dataset.up==='restore'){if(t.files[0])restoreJson(t.files[0]);t.value='';return}if(t.dataset.up){handleFiles(t.files);t.value='';return}if(t.type==='checkbox'||t.tagName==='SELECT')onInput(e);if(t.dataset.f==='customer'&&draft)custFill();if(t.dataset.k==='name'&&t.dataset.i!=null&&draft)prodFill(+t.dataset.i)});
+
+function startLocal(){if(mode!=='loading')return;mode='local';jobs=[];demo=false;render()}
+(async()=>{
+  const to=setTimeout(()=>{},1);
+  if(!(window.claude&&window.claude.use)){clearTimeout(to);startLocal();return}
+  try{db=await window.claude.use('db')}catch(_){db=null}
+  try{downloads=await window.claude.use('downloads')}catch(_){downloads=null}
+  try{assets=await window.claude.use('assets')}catch(_){assets=null}
+  try{sample=await window.claude.use('sample')}catch(_){sample=null}
+  if(!db){clearTimeout(to);startLocal();return}
+  db.collection('musteriler').onSnapshot(s=>{customers=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});
+  db.collection('techizatcilar').onSnapshot(s=>{suppliers=s.docs.map(d=>({...d.data(),id:d.id}));if(['sups','sup','more'].includes(view))render()},()=>{});
+  db.collection('xercler').onSnapshot(s=>{genExp=s.docs.map(d=>({...d.data(),id:d.id}));if(mode!=='loading'&&view!=='form')render()},()=>{});
+  db.collection('isler').onSnapshot(s=>{clearTimeout(to);const arr=s.docs.map(d=>({...d.data(),id:d.id}));
+    jobs=sortJ(arr);demo=false;
+    if(!window._acDone){window._acDone=1;setTimeout(()=>jobs.forEach(j=>{const d=clone(j);if(autoClose(d))persist(d).catch(()=>{})}),300)}
+    mode='db';if(view!=='form')render()},()=>{clearTimeout(to);if(mode==='loading')startLocal();else toast('Bazaya qoşulma kəsildi')});
+  db.doc('ayar/esas').onSnapshot(s=>{if(s.exists){settings={...settings,...s.data()};if(view!=='form'&&mode!=='loading')render()}},()=>{});
+})();
+render();
+}
+</script>
+</body>
+</html>
