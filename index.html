@@ -226,6 +226,25 @@ details.pd>summary{list-style:none;cursor:pointer;border-bottom:1px solid var(--
 details.grp>summary{cursor:pointer;font-weight:600;min-height:50px;display:flex;align-items:center;color:var(--mut);font-size:14px;list-style:none}
 @media(prefers-reduced-motion:no-preference){.view{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit}
+#side{display:none}
+@media(min-width:1000px){
+ #side{display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;width:256px;background:var(--card);box-shadow:2px 0 24px light-dark(rgba(15,40,90,.10),rgba(0,0,0,.45));padding:18px 12px 16px;overflow-y:auto;z-index:7;gap:1px}
+ #side .sb-top{display:flex;align-items:center;gap:10px;padding:2px 8px 16px}
+ #side .sb-top b{display:block;font-size:16px}#side .sb-top small{color:var(--mut);font-size:12.5px}
+ #side .sb-g{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:14px 10px 6px}
+ #side button{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:11px;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:start;cursor:pointer}
+ #side button:hover{background:light-dark(#eef3fb,#16202e)}
+ #side button.on{background:var(--blbg);color:var(--bl);font-weight:650}
+ #side .sic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
+ #side .sic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+ #side .sb-l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #side .sb-n{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+ body{background:light-dark(#d9e3f1,#03070e)}
+ .phone{margin:24px 24px 24px 280px!important;max-width:none!important}
+ .nav{display:none!important}
+ .phone{padding-bottom:30px}
+ .home-acts{display:none}
+}
 @media(min-width:900px){.phone{max-width:960px}.acts2{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.nav{width:min(920px,calc(100% - 24px))}.qs{max-width:560px}}
 
 /* neta-mobile: proqram kimi davranış */
@@ -246,6 +265,7 @@ img,svg,video,canvas{max-width:100%}
 </style>
 </head>
 <body>
+<aside id="side" aria-label="Menyu"></aside>
 <div class="phone">
 <main id="app"><div class="loading">Yüklənir…</div></main>
 <nav class="nav" aria-label="Bölmələr">
@@ -262,7 +282,7 @@ var p=function(e){e.preventDefault()};
 document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 var last=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-last<300&&!(e.target.closest&&e.target.closest('input,textarea,select')))e.preventDefault();last=n},{passive:false});
 })();</script>
-<script>window.NETA_V="20261215011148"</script>
+<script>window.NETA_V="20261215011826"</script>
 <script src="supabase.js"></script>
 <script src="cloud.js"></script>
 <script>
@@ -366,7 +386,7 @@ function vHome(){
   return `<div class="hd" style="padding-bottom:22px"><div class="top">${LOGO(44,"rgba(255,255,255,.16)")}<div><div class="nm" style="font-size:19px">Neta İş Mərkəzi</div><div class="hi">${hi}, ${esc(uFirst())}</div></div><span class="md" onclick="window.netaMenu&&netaMenu()" style="cursor:pointer">${mode==='db'&&!demo?'Hesab ✓':demo?'Nümunə':''}</span></div>
   <div class="hsum"><div><small>Qazanc · ${AY[+month.slice(5,7)-1]}</small><b>${money(s.net-gxSum(month),0)}</b></div><div><small>Alacaq</small><b>${money(debtAll(),0)}</b></div><div><small>Borcumuz</small><b>${money(supDebtAll(),0)}</b></div></div></div>
   ${note()}${backupNote()}${todayHtml()}
-  <div class="sec"><div class="sh"><h2>Nə etmək istəyirsiniz?</h2></div><div class="acts2">
+  <div class="sec home-acts"><div class="sh"><h2>Nə etmək istəyirsiniz?</h2></div><div class="acts2">
   ${A('data-act="newq"','plus','#1f6fe5','Yeni təklif ver','Müştəri + məhsul → təklif PDF')}
   ${A('data-go="inbox"','mail','#e0453a','Gələn sorğular','Maildən gələnlər → təklif',inbox.some(m=>m.status==='yeni')?`<i class="badge">${inbox.filter(m=>m.status==='yeni').length}</i>`:'')}
   ${A('data-go="jurnal"','send','#0aa5b8','Təkliflər jurnalı','Kimə, nə vaxt, hansı kanalla')}
@@ -887,7 +907,35 @@ function vBackup(){const lb=settings.lastBackup;return bar('Ehtiyat nüsxə','mo
   <div class="sec"><div class="card"><b>Nüsxədən bərpa</b><p class="hint2" style="margin:6px 0 12px">Əvvəl yüklədiyiniz JSON faylını seçin. Eyni işlər yenilənir, silinmiş işlər geri qayıdır.</p><label class="btn" style="cursor:pointer">${I('upr')}JSON faylı seç<input type="file" data-up="restore" accept="application/json,.json" hidden></label></div></div>
   <div class="sec"><div class="card"><b>Son nömrələr</b><p class="hint2" style="margin:6px 0 8px">Yeni sənədlər bunlardan sonrakı nömrə ilə başlayır.</p><div class="grp" style="box-shadow:none;background:var(--soft);margin:0"><div class="two"><label class="fl"><span>Təklif (NG-${yr()}-…)</span><input id="n_q" inputmode="numeric" value="${E(settings.lastQuote||229)}"></label><label class="fl"><span>Müqavilə</span><input id="n_c" inputmode="numeric" value="${E(lastNum('lastContract',46))}"></label></div><label class="fl"><span>Hesab-faktura</span><input id="n_i" inputmode="numeric" value="${E(lastNum('lastInvoice',72))}"></label></div><button class="btn" style="width:100%;margin-top:10px" data-act="savenums">Saxla</button></div></div>`}
 
-function navDraw(){
+function sideDraw(){const el=document.getElementById('side');if(!el)return;
+  const nw=inbox.filter(m=>m.status==='yeni').length,pend=jobs.filter(j=>j.status==='teklif'&&j.tst!=='redd').length;
+  const on=v=>Array.isArray(v)?v.includes(view):view===v;
+  const B=(attr,ic,col,t,act,n)=>`<button ${attr} class="${act?'on':''}"><span class="sic" style="background:${col}">${I(ic)}</span><span class="sb-l">${t}</span>${n?`<span class="sb-n">${n}</span>`:''}</button>`;
+  const G=t=>`<div class="sb-g">${t}</div>`;
+  el.innerHTML=`<div class="sb-top">${LOGO(38)}<div><b>Neta İş Mərkəzi</b><small>${esc(uFirst())}</small></div></div>`
+  +B('data-go="home"','home','#1f6fe5','Ana səhifə',on('home'))
+  +G('Satış')
+  +B('data-act="newq"','plus','#1f6fe5','Yeni təklif ver',view==='form')
+  +B('data-go="inbox"','mail','#e0453a','Gələn sorğular',on(['inbox','sorgu']),nw)
+  +B('data-go="jurnal"','send','#0aa5b8','Təkliflər jurnalı',on('jurnal'))
+  +B('data-go="list"','search','#5a6b85','Təkliflər',on(['list','detail']))
+  +B('data-act="pick" data-p="gen"','doc','#7b5cff','Sənəd hazırla',false,pend)
+  +B('data-act="pick" data-p="scan"','cam','#0aa5b8','Sənəd yüklə / skan',false)
+  +G('Pul')
+  +B('data-go="money"','coin','#10a05c','Pul (alacaq / borc)',on('money'))
+  +B('data-act="pick" data-p="pay"','coin','#10a05c','Ödəniş yaz',false)
+  +B('data-act="pick" data-p="buy"','truck','#7b5cff','Alış qaiməsi yaz',false)
+  +B('data-act="expch"','car','#ff7a1a','Xərc yaz',false)
+  +G('Baza')
+  +B('data-go="custs"','users','#c2479a','Müştərilər',on(['custs','cust']))
+  +B('data-go="prods"','tag','#10a05c','Məhsullar',on('prods'))
+  +B('data-go="sups"','truck','#ff7a1a','Təchizatçılar',on(['sups','sup']))
+  +B('data-go="docs"','doc','#1f6fe5','Sənəd arxivi',on('docs'))
+  +G('Hesabat')
+  +B('data-go="report"','chart','#7b5cff','Ay sonu hesabatı',on('report'))
+  +B('data-go="backup"','dl','#5a6b85','Ehtiyat nüsxə',on('backup'));
+}
+function navDraw(){sideDraw();
   const b=document.querySelectorAll('.nav button'),L=[['home','Ana səhifə'],['list','Təkliflər'],['coin','Pul'],['chart','Hesabat']];
   b.forEach((x,k)=>{x.innerHTML=I(L[k][0])+(L[k][1]?`<span>${L[k][1]}</span>`:'');});
   b[0].classList.toggle('on',view==='home');b[1].classList.toggle('on',view==='list'||view==='detail');b[2].classList.toggle('on',view==='money');b[3].classList.toggle('on',['more','custs','cust','prods','sups','sup','report','backup','docs','inbox','sorgu','jurnal'].includes(view));
